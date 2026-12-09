@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Globix TV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080808;color:#fff;font-family:Arial,Helvetica,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{position:absolute;z-index:5;top:0;left:0;right:0;padding:16px 4.5%;display:flex;align-items:center;gap:26px;background:linear-gradient(#000d,transparent)}
+.logo{font-size:27px;font-weight:900;color:#e50914;white-space:nowrap}.topnav{display:flex;gap:20px;flex:1}.topnav button,.tools button{border:0;background:none;color:#eee;font-size:14px;padding:7px 0}.tools{display:flex;gap:15px;align-items:center}.tools button{font-size:22px}.add-top{background:#e50914!important;border-radius:5px!important;padding:8px 12px!important;font-size:14px!important}
+.hero{min-height:420px;height:68vh;max-height:690px;display:flex;align-items:flex-end;padding:0 4.5% 60px;position:relative;background:linear-gradient(90deg,#080808 0%,#080808c9 45%,#08080835),linear-gradient(0deg,#080808,transparent 60%),radial-gradient(ellipse at 75% 30%,#263b57,#15111d 60%,#080808)}
+.hero-content{max-width:580px}.eyebrow{font-size:12px;letter-spacing:3px;color:#bbb;margin-bottom:12px}.eyebrow b{color:#e50914}.hero h1{font-size:clamp(38px,6vw,68px);margin:0 0 14px;line-height:1}.hero p{font-size:16px;line-height:1.5;color:#ddd;margin:0 0 20px}
+.btn{border:0;border-radius:4px;padding:12px 20px;font-weight:bold}.white{background:#fff;color:#111}.gray{background:#555;color:#fff}.red{background:#e50914;color:#fff}
+main{padding:0 4.5% 80px;margin-top:-18px;position:relative;z-index:2}.row{margin:24px 0 32px}.row h2{font-size:20px;margin:0 0 12px}.cards{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:3px 2px 12px}.cards::-webkit-scrollbar{display:none}
+.card{position:relative;flex:0 0 clamp(135px,16vw,205px);height:clamp(185px,22vw,270px);border:0;border-radius:5px;overflow:hidden;background:linear-gradient(145deg,#263d58,#702d4c 60%,#12121a);color:#fff;text-align:left;padding:0}.card img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.card .art{position:absolute;inset:0;display:grid;place-items:center;font-size:62px;background:linear-gradient(0deg,#000c,transparent 65%)}.card .label{position:absolute;left:11px;right:8px;bottom:12px;font-size:14px;font-weight:bold;text-shadow:0 2px 6px #000}.card small{display:block;font-size:10px;letter-spacing:1px;margin-bottom:5px}.empty{border:1px dashed #444;border-radius:8px;padding:22px;color:#aaa;font-size:14px}
+.searchbox{display:none;position:absolute;right:4.5%;top:58px;background:#171717;padding:10px}.searchbox.show{display:block}.searchbox input{background:#111;color:white;border:1px solid #666;padding:10px;border-radius:4px}
+.view{display:none;min-height:100vh}.view.show{display:block}.back{position:fixed;top:12px;left:12px;z-index:12;border:0;border-radius:50%;width:40px;height:40px;background:#222d;color:white;font-size:25px}
+.detail-head{height:34vh;min-height:190px;max-height:350px;position:relative;background:linear-gradient(0deg,#080808,transparent 60%),linear-gradient(135deg,#263b58,#712f50 60%,#111)}.detail-head img{width:100%;height:100%;object-fit:cover;opacity:.8}.detail-head .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:90px}.detail-body{max-width:850px;margin:-4px auto 0;padding:0 18px 35px;position:relative}.detail-title{font-size:clamp(24px,5vw,34px);margin:0 0 10px}.meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#bbb;font-size:12px;margin-bottom:15px}.age{background:#e50914;color:#fff;padding:4px 7px;border-radius:3px;font-weight:bold}.detail-actions{display:grid;gap:7px}.detail-actions button{width:100%;border:0;border-radius:3px;padding:12px;font-weight:bold}.synopsis{font-size:14px;line-height:1.5;color:#ddd;margin:16px 0}.detail-tabs{display:flex;justify-content:space-around;border-bottom:1px solid #333;margin:15px 0;padding:8px 0 13px}.detail-tabs button{border:0;background:none;color:#ddd;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}.detail-tabs b{font-size:22px;font-weight:400}.episodes-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0}.episodes-head h3{font-size:19px;margin:0}.season-select{background:#252525;color:white;border:0;border-radius:4px;padding:9px}.episode{display:flex;gap:11px;align-items:center;padding:10px 0;border-bottom:1px solid #292929}.episode-thumb{width:105px;height:60px;flex-shrink:0;border-radius:4px;background:linear-gradient(135deg,#183c5b,#8a2947);display:grid;place-items:center;font-size:25px;overflow:hidden}.episode-thumb img{width:100%;height:100%;object-fit:cover}.episode-info{flex:1;min-width:0}.episode-info strong{font-size:13px}.episode-info p{font-size:11px;color:#aaa;margin:5px 0 0}.episode button{border:0;background:none;color:#ddd;font-size:19px}
+.admin{padding:76px 17px 50px;max-width:850px;margin:auto}.admin h1{font-size:27px;margin:0 0 8px}.admin>p{color:#aaa;font-size:13px;margin:0 0 22px}.form-card{background:#171717;border:1px solid #303030;border-radius:9px;padding:16px;margin:14px 0}.form-card h2{font-size:17px;margin:0 0 14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#ccc}.field input,.field select,.field textarea{width:100%;background:#090909;color:white;border:1px solid #444;border-radius:5px;padding:11px;min-width:0}.field textarea{min-height:80px;resize:vertical}.hint{font-size:11px;color:#999;line-height:1.4}.admin-actions{display:flex;gap:9px;flex-wrap:wrap}.admin-list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #333;padding:12px 0}.admin-list-item strong{font-size:13px}.admin-list-item span{display:block;color:#aaa;font-size:11px;margin-top:4px}.admin-list-item button{border:0;border-radius:4px;padding:8px 10px;background:#333;color:#fff;font-size:12px}.episode-editor{background:#101010;border:1px solid #333;border-radius:6px;padding:12px;margin:10px 0}.episode-editor h4{margin:0 0 10px;font-size:13px}.episode-editor .field{margin-bottom:8px}.field input[type=file]{padding:9px;background:#111}.episode-manager-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.episode-manager-actions button{border:0;border-radius:5px;padding:10px;background:#333;color:#fff}.media-preview{max-width:100%;max-height:110px;display:block;margin-top:8px;border-radius:5px}
+.player-screen{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:9999;background:#000;color:#fff;overflow:hidden;touch-action:manipulation}.player-screen.show{display:block}.player-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.player-shade{position:absolute;inset:0;background:linear-gradient(180deg,#000a 0%,transparent 22%,transparent 72%,#000a 100%);pointer-events:none}.player-top{position:absolute;top:0;left:0;right:0;padding:clamp(9px,2vh,20px) 4%;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2}.player-top button,.player-bottom button,.player-center button{border:0;background:transparent;color:#fff}.back-player{font-size:26px}.player-ep-title{font-size:clamp(11px,1.5vw,16px);font-weight:700;text-align:center;flex:1}.timer-btn{font-size:clamp(10px,1.4vw,14px);white-space:nowrap}.brightness{position:absolute;left:4%;top:28%;height:32%;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}.brightness span{font-size:19px}.brightness input{writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;width:24px;height:clamp(90px,22vh,165px);accent-color:#fff}.player-center{position:absolute;left:0;right:0;top:48%;transform:translateY(-50%);display:flex;align-items:center;justify-content:space-evenly;z-index:3}.player-center button{font-size:22px;width:clamp(42px,7vw,66px);height:clamp(42px,7vw,66px)}.player-center .main-toggle{font-size:clamp(35px,5vw,52px);width:clamp(60px,9vw,90px)}.seek-icon{display:flex;flex-direction:column;align-items:center}.seek-icon small{font-size:12px}.player-bottom{position:absolute;left:4%;right:4%;bottom:5%;z-index:3}
+.player-top,.brightness,.player-center,.player-bottom,.player-shade{transition:opacity .22s ease,visibility .22s ease}
+.player-screen.controls-hidden .player-top,.player-screen.controls-hidden .brightness,.player-screen.controls-hidden .player-center,.player-screen.controls-hidden .player-bottom,.player-screen.controls-hidden .player-shade{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-width:600px){.player-top{padding:10px 3%}.player-bottom{left:3%;right:3%;bottom:max(3%,env(safe-area-inset-bottom))}.player-options button{font-size:9px;gap:3px}.player-center button{width:44px;height:44px}.player-center .main-toggle{width:58px;height:58px}.brightness{left:2%;top:25%}}
+.timeline{display:flex;align-items:center;gap:10px;margin-bottom:clamp(12px,3vh,25px)}.timeline input{flex:1;min-width:0;accent-color:#e50914;height:4px}.timeline span{font-size:clamp(10px,1.3vw,13px);white-space:nowrap}.player-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:3px}.player-options button{font-size:clamp(9px,1.2vw,13px);display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap;padding:5px 1px}.player-options b{font-size:clamp(15px,2vw,20px);font-weight:400}.player-message{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:5;background:#222;color:#fff;border-radius:5px;padding:9px 13px;font-size:12px;display:none;max-width:90%;text-align:center}
+.notice{display:none;position:fixed;z-index:60;bottom:20px;left:50%;transform:translateX(-50%);background:#eee;color:#111;padding:11px 15px;border-radius:5px;max-width:90%;font-size:13px;text-align:center}
+@media(max-width:650px){header{padding:13px 15px;gap:12px}.logo{font-size:21px}.topnav{gap:10px}.topnav button{font-size:11px}.tools{gap:9px}.hero{height:65vh;min-height:440px;padding:0 18px 48px}.hero h1{font-size:40px}.hero p{font-size:14px}main{padding:0 16px 70px}.row h2{font-size:18px}.card{flex-basis:132px;height:185px}.detail-head{height:28vh;min-height:180px}.detail-body{padding:0 15px 30px}.detail-title{font-size:24px}.episode-thumb{width:92px;height:54px}.admin{padding:70px 13px 35px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.player-top{padding:8px 10px}.player-ep-title{font-size:10px}.timer-btn{font-size:10px}.brightness{left:8px;top:27%;height:29%}.brightness input{height:105px}.player-center{top:45%}.player-center button{width:42px;height:42px;font-size:19px}.player-center .main-toggle{font-size:35px;width:55px}.player-bottom{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.timeline{gap:7px;margin-bottom:14px}.player-options{gap:0}.player-options button{font-size:8px;flex-direction:column;gap:3px;white-space:normal;text-align:center;line-height:1.1}.player-options b{font-size:16px}}
+@media(max-width:900px) and (orientation:landscape){.player-top{padding:5px 3%}.brightness{top:23%;height:27%}.brightness input{height:75px}.player-center{top:43%}.player-center button{width:38px;height:38px}.player-center .main-toggle{font-size:30px}.player-bottom{bottom:3%;left:3%;right:3%}.timeline{margin-bottom:8px}.player-options button{font-size:9px}.player-options b{font-size:15px}}
+
+/* Player no estilo do exemplo enviado */
+.player-video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;object-fit:contain;background:#000;max-width:100%;max-height:100%}
+.player-shade{background:linear-gradient(0deg,#0009 0%,transparent 28%,transparent 75%,#0003 100%)}
+.player-top,.brightness,.player-center,.player-options{display:none!important}
+.player-bottom.sample-controls{left:4.5%;right:4.5%;bottom:max(16px,env(safe-area-inset-bottom));z-index:5}
+.sample-controls .timeline{display:flex;align-items:center;gap:12px;margin:0 0 13px}
+.sample-controls .timeline input{width:100%;height:4px;accent-color:#fff;flex:1}
+.sample-controls .timeline span{display:none}
+.sample-control-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sample-left,.sample-right{display:flex;align-items:center;gap:clamp(12px,2vw,25px)}
+.sample-control-row button{border:0;background:transparent;color:#fff;font-size:clamp(18px,2vw,25px);padding:3px;min-width:25px}
+.sample-left span{font-size:clamp(12px,1.5vw,17px);white-space:nowrap;color:#eee}
+.player-center-play{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);transition:opacity .2s,visibility .2s}
+.player-center-play button{border:0;background:#0003;color:#fff;font-size:clamp(38px,6vw,66px);width:76px;height:76px;border-radius:50%}
+.player-screen:not(.paused) .player-center-play{opacity:0;visibility:hidden;pointer-events:none}
+.player-settings{display:none;position:absolute;right:4.5%;bottom:75px;z-index:7;background:#202020ed;padding:13px;border-radius:8px;min-width:170px;font-size:13px}
+.player-settings.show{display:grid;gap:12px}
+.player-settings label{display:grid;gap:6px}
+.player-settings input{width:100%}
+.player-settings select{background:#111;color:#fff;border:1px solid #555;padding:6px}
+.player-screen.controls-hidden .player-center-play{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-width:600px){.player-bottom.sample-controls{left:4%;right:4%;bottom:max(12px,env(safe-area-inset-bottom))}.sample-left,.sample-right{gap:10px}.sample-control-row button{font-size:18px;min-width:21px}.sample-left span{font-size:11px}.player-center-play button{width:60px;height:60px;font-size:40px}}
+@media(orientation:landscape){.player-video{width:100%;height:100%;object-fit:contain}}
+.player-screen.fullscreen-fallback{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147483647!important;background:#000!important}\n
+html.globix-fullscreen,body.globix-fullscreen{overflow:hidden!important;width:100%!important;height:100%!important;margin:0!important}
+body.globix-fullscreen #playerScreen.show,
+#playerScreen.fullscreen-fallback{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:2147483647!important;background:#000!important;border-radius:0!important}
+
+
+.login-overlay{display:none;position:fixed;inset:0;z-index:20000;background:#000d;align-items:center;justify-content:center;padding:20px}
+.login-overlay.show{display:flex}
+.login-card{width:min(100%,380px);background:#171717;border:1px solid #383838;border-radius:12px;padding:24px;box-shadow:0 18px 60px #000}
+.login-card h2{margin:0 0 8px;font-size:24px}.login-card p{color:#aaa;font-size:13px;line-height:1.45;margin:0 0 18px}
+.login-card label{display:block;color:#ddd;font-size:12px;margin:12px 0 6px}
+.login-card input{width:100%;background:#090909;color:#fff;border:1px solid #444;border-radius:6px;padding:12px}
+.login-actions{display:flex;gap:9px;margin-top:18px}.login-actions button{flex:1}
+.login-error{display:none;color:#ff7373;font-size:12px;margin-top:10px}
+.admin-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.admin-topline .logout{border:1px solid #555;background:#222;color:#fff;border-radius:5px;padding:8px 11px;font-size:12px}
+
+</style>
+
+<style id="globix-responsive-fix">
+/* Ajustes responsivos: evitam que o cabeçalho e os controles saiam da tela */
+html, body { width:100%; max-width:100%; overflow-x:hidden; }
+body { min-width:0; }
+header#mainHeader { width:100%; max-width:100%; min-width:0; }
+button, input, select, textarea { max-width:100%; }
+img, video, iframe { max-width:100%; }
+.searchbox { max-width:calc(100vw - 24px); }
+.searchbox input { width:min(340px, calc(100vw - 48px)); }
+.hero, main, .view { min-width:0; max-width:100%; }
+.hero-content { width:100%; min-width:0; }
+.hero h1 { overflow-wrap:anywhere; }
+.cards { max-width:100%; }
+@media (max-width:760px) {
+  header#mainHeader {
+    position:absolute; top:0; left:0; right:0;
+    display:grid; grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand tools" "nav nav";
+    align-items:center; gap:8px 10px;
+    padding:12px 14px;
+    background:linear-gradient(#000f,#000b 82%,transparent);
+  }
+  header#mainHeader .logo { grid-area:brand; font-size:clamp(17px,5vw,22px); }
+  header#mainHeader .topnav {
+    grid-area:nav; display:flex; flex-wrap:nowrap; min-width:0;
+    width:100%; gap:clamp(12px,4vw,22px); overflow-x:auto;
+    white-space:nowrap; scrollbar-width:none; padding:2px 0 5px;
+  }
+  header#mainHeader .topnav::-webkit-scrollbar { display:none; }
+  header#mainHeader .topnav button { flex:0 0 auto; font-size:13px; }
+  header#mainHeader .tools {
+    grid-area:tools; display:flex; justify-content:flex-end;
+    align-items:center; gap:clamp(7px,2vw,12px); min-width:0;
+  }
+  header#mainHeader .tools #userBadge {
+    display:block; max-width:clamp(75px,25vw,130px);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:11px!important;
+  }
+  header#mainHeader .tools button { flex:0 0 auto; font-size:17px; }
+  header#mainHeader .tools .add-top {
+    padding:8px 9px!important; font-size:12px!important;
+    white-space:nowrap;
+  }
+  header#mainHeader .searchbox {
+    position:absolute; top:100%; left:12px; right:12px;
+    width:auto; padding:9px; z-index:20;
+  }
+  header#mainHeader .searchbox input { width:100%; min-width:0; }
+  .hero {
+    height:auto; min-height:570px; max-height:none;
+    padding:170px 18px 42px; align-items:flex-end;
+  }
+  .hero h1 { font-size:clamp(32px,8vw,42px); line-height:1.04; }
+  .hero p { max-width:100%; overflow-wrap:anywhere; }
+  main { padding-left:16px; padding-right:16px; }
+  .admin, .detail-body, .player-screen { max-width:100%; }
+  .form-grid, .detail-actions, .admin-actions { min-width:0; }
+}
+@media (max-width:390px) {
+  header#mainHeader { padding-left:10px; padding-right:10px; }
+  header#mainHeader .logo { font-size:17px; }
+  header#mainHeader .tools { gap:6px; }
+  header#mainHeader .tools #userBadge { max-width:70px; }
+  header#mainHeader .tools .add-top { padding:7px 6px!important; }
+  .hero { padding-left:15px; padding-right:15px; }
+}
+</style>
+
+
+<style id="globix-mobile-overflow-final">
+html,body{width:100%;max-width:100%;overflow-x:hidden}#mainHeader{max-width:100vw;min-width:0;flex-wrap:wrap;row-gap:8px}#mainHeader .logo{flex:0 0 auto;max-width:100%}#mainHeader .topnav{min-width:0;flex:1 1 auto;flex-wrap:wrap}#mainHeader .tools{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-start}#mainHeader .tools>*{min-width:0}#mainHeader #userBadge{overflow-wrap:anywhere;max-width:130px}#mainHeader .searchbox{left:12px;right:12px;max-width:calc(100vw - 24px)}#mainHeader .searchbox input{width:100%;max-width:100%}button,input,select,textarea{max-width:100%}.hero,.hero-content,main,.admin,.detail-body{min-width:0;max-width:100%}.admin-list-item{min-width:0;flex-wrap:wrap}.admin-list-item>div{min-width:0;max-width:100%}.admin-list-item button{max-width:100%}.detail-actions,.admin-actions{min-width:0;flex-wrap:wrap}
+@media(max-width:760px){#mainHeader{position:absolute;padding:10px 12px;gap:8px;align-items:center}#mainHeader .logo{font-size:clamp(17px,5vw,22px)}#mainHeader .topnav{order:3;flex:1 1 100%;gap:clamp(8px,3vw,18px)}#mainHeader .tools{order:4;flex:1 1 100%;gap:clamp(8px,2.5vw,14px)}#mainHeader .tools button{font-size:14px;padding:7px 9px}#mainHeader .tools .add-top{font-size:13px!important}#mainHeader #userBadge{font-size:11px!important;max-width:42vw}#mainHeader .searchbox{top:100%;left:10px;right:10px}.hero{padding-top:125px;min-height:480px;height:auto;max-height:none;padding-bottom:42px}.hero h1{font-size:clamp(31px,9vw,42px)}main{margin-top:0;padding-left:12px;padding-right:12px}.cards{max-width:100vw}.form-card{padding:12px}.admin-list-item{align-items:flex-start}.admin-list-item>div:last-child{display:flex;flex-wrap:wrap;gap:6px}}
+@media(max-width:380px){#mainHeader .tools{gap:5px}#mainHeader .tools button{padding:6px;font-size:12px}#mainHeader #userBadge{max-width:36vw}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header id="mainHeader"><div class="logo">GLOBIX TV</div><nav class="topnav"><button onclick="goHome()">Início</button><button onclick="scrollToSection('series')">Séries</button><button onclick="scrollToSection('filmes')">Filmes</button></nav><div class="tools"><span id="userBadge" style="font-size:12px;color:#ddd"></span><button onclick="toggleSearch()">⌕</button><button class="add-top" id="adminAddButton" onclick="openAdmin()" style="display:none">＋ Adicionar</button><button onclick="logoutUser()" title="Sair" style="font-size:14px">Sair</button></div><div class="searchbox" id="searchbox"><input id="search" placeholder="Buscar títulos..." oninput="renderCatalog()"></div></header>
+<button class="back" id="back" onclick="goHome()" style="display:none">‹</button>
+<div id="home">
+<section class="hero"><div class="hero-content"><div class="eyebrow"><b>GLOBIX TV</b>　SEU CATÁLOGO</div><h1>Seu próximo favorito começa aqui.</h1><p>Adicione suas séries e filmes e organize temporadas, episódios e vídeos em um só lugar.</p><button class="btn white" id="heroAdminButton" onclick="openAdmin()" style="display:none">＋　Adicionar série ou filme</button></div></section>
+<main><section class="row" id="series"><h2>Séries</h2><div class="cards" id="seriesCards"></div></section><section class="row" id="filmes"><h2>Filmes</h2><div class="cards" id="movieCards"></div></section></main>
+</div>
+<section class="view" id="detail">
+ <div class="detail-head" id="detailBanner"><div class="fallback" id="detailFallback">🎬</div></div>
+ <div class="detail-body">
+  <h1 class="detail-title" id="detailTitle"></h1>
+  <div class="meta"><span id="detailYear"></span><span class="age" id="detailRating"></span><span id="detailType"></span><span id="detailGenre"></span></div>
+  <div class="detail-actions"><button class="white" onclick="playTitle()">▶　Continuar</button><button class="gray" onclick="showNotice('Adicione um link de trailer no painel de edição para usar esta opção.')">↓　Baixar Trailer</button></div>
+  <p class="synopsis" id="synopsis"></p>
+  <div class="detail-tabs"><button onclick="showNotice('Adicionado à Minha Lista.')"><b>＋</b>Minha lista</button><button onclick="showNotice('Avaliação registrada.')"><b>♧</b>Avaliar</button><button onclick="shareTitle()"><b>➤</b>Compartilhar</button><button onclick="showNotice('O link de download pode ser cadastrado na edição.')"><b>↓</b>Baixar</button></div>
+  <div class="episodes-head"><h3 id="episodeHeading">Episódios</h3><select class="season-select" id="seasonSelect" onchange="renderEpisodes()"></select></div>
+  <div id="episodeList"></div>
+  <button class="btn gray" id="addEpisodeDetail" onclick="addEpisodeToCurrent()">＋ Adicionar episódio</button>
+ </div>
+</section>
+
+<div class="login-overlay show" id="loginOverlay">
+ <form class="login-card" id="accessForm" onsubmit="submitAccess(event)">
+  <div class="logo" style="margin-bottom:16px">GLOBIX TV</div>
+  <h2 id="accessHeading">Entrar</h2>
+  <p id="accessDescription">Entre com seu e-mail e senha para acessar o catálogo.</p>
+  <label for="accessUsername">E-mail</label>
+  <input id="accessUsername" type="email" autocomplete="email" placeholder="Digite seu e-mail" required>
+  <label for="accessPassword">Senha</label>
+  <input id="accessPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha" required minlength="4">
+  <div class="login-error" id="accessError"></div>
+  <div class="login-actions">
+   <button class="btn red" type="submit" id="accessSubmit">Entrar</button>
+   <button class="btn gray" type="button" id="accessModeButton" onclick="toggleAccessMode()">Criar conta</button>
+  </div>
+  <p class="hint" style="margin:14px 0 0">Crie sua conta com e-mail e senha. A conta administradora é definida pelo Firebase.</p>
+ </form>
+</div>
+<section class="view" id="adminView">
+ <div class="admin"><div class="admin-topline"><span class="hint">Painel de administração do Globix TV</span><button class="logout" type="button" onclick="adminLogout()">Sair da conta</button></div><h1 id="adminHeading">Adicionar ao catálogo</h1><p>Cadastre séries e filmes. O catálogo é sincronizado com sua conta Firebase.</p>
+ <form id="catalogForm" onsubmit="saveTitle(event)">
+ <div class="form-card"><h2>Informações principais</h2><div class="form-grid">
+  <div class="field"><label for="fType">Tipo</label><select id="fType" onchange="toggleSeriesFields()"><option value="Série">Série</option><option value="Filme">Filme</option></select></div>
+  <div class="field"><label for="fTitle">Título *</label><input id="fTitle" required placeholder="Nome da produção"></div>
+  <div class="field full"><label for="fDescription">Descrição / sinopse</label><textarea id="fDescription" placeholder="Escreva a sinopse..."></textarea></div>
+  <div class="field"><label for="fRating">Classificação indicativa</label><select id="fRating"><option>Livre</option><option>10</option><option>12</option><option>14</option><option>16</option><option>18</option></select></div>
+  <div class="field"><label for="fYear">Ano</label><input id="fYear" type="number" min="1900" max="2100" placeholder="2026"></div>
+  <div class="field"><label for="fGenre">Gênero</label><input id="fGenre" placeholder="Aventura, drama..."></div>
+  <div class="field"><label for="fDuration">Duração (filme)</label><input id="fDuration" placeholder="1h 45min"></div>
+  <div class="field full"><label for="fPoster">Pôster da produção — arquivo local (somente neste aparelho)</label><input id="fPoster" type="file" accept="image/*"><label for="fPosterUrl">Ou link público do pôster (compartilhado com todos)</label><input id="fPosterUrl" type="url" placeholder="https://..."><span class="hint" id="posterStatus">Para todos verem, use um link público direto da imagem.</span></div>
+  <div class="field full"><label for="fBanner">Imagem de capa — arquivo local (somente neste aparelho)</label><input id="fBanner" type="file" accept="image/*"><label for="fBannerUrl">Ou link público da capa</label><input id="fBannerUrl" type="url" placeholder="https://..."><span class="hint" id="bannerStatus">Opcional. Links públicos aparecem para todos.</span></div>
+ </div></div>
+ <div class="form-card" id="seriesSettings"><h2>Temporadas e episódios</h2><div class="form-grid">
+  <div class="field"><label for="fSeasons">Quantidade inicial de temporadas</label><input id="fSeasons" type="number" min="1" max="50" value="1"></div>
+  <div class="field"><label for="fEpisodes">Episódios por temporada (inicial)</label><input id="fEpisodes" type="number" min="0" max="100" value="0"></div>
+ </div><p class="hint">Você também poderá adicionar novas temporadas e episódios depois, sem precisar cadastrar tudo agora.</p></div>
+ <div class="form-card" id="videoSettings"><h2>Vídeo do filme</h2><div class="field"><label for="fVideo">Vídeo local (somente neste aparelho)</label><input id="fVideo" type="file" accept="video/*"><label for="fVideoUrl">Ou link direto público do vídeo (MP4/WebM)</label><input id="fVideoUrl" type="url" placeholder="https://..."><span class="hint" id="videoStatus">Para reprodução compartilhada, use um link direto público de vídeo.</span></div></div>
+ <div class="admin-actions"><button class="btn red" type="submit" id="saveButton">Salvar no catálogo</button><button class="btn gray" type="button" onclick="goHome()">Cancelar</button></div>
+ </form>
+ <div class="form-card" id="manageCard"><h2>Gerenciar catálogo</h2><div id="manageList"></div><div id="episodeManager" style="display:none"></div></div>
+ </div>
+</section>
+<section class="player-screen" id="playerScreen" aria-label="Reprodutor de vídeo">
+ <video class="player-video" id="playerVideo" playsinline webkit-playsinline preload="metadata"></video>
+ <div class="player-shade"></div>
+ <div class="player-center-play" id="centerPlay"><button class="main-toggle" id="playPauseButton" onclick="togglePlayback()">▶</button></div>
+ <div class="player-bottom sample-controls">
+  <div class="timeline"><input type="range" id="videoProgress" min="0" max="100" value="0"><span id="videoDuration">00:00 / 00:00</span></div>
+  <div class="sample-control-row">
+   <div class="sample-left">
+    <button onclick="togglePlayback()" id="bottomPlayButton" aria-label="Reproduzir">▶</button>
+    <button onclick="toggleMute()" id="muteButton" aria-label="Som">◖))</button>
+    <span id="currentTime">00:00 / 00:00</span>
+   </div>
+   <div class="sample-right">
+    <button onclick="showPlayerMessage('As legendas dependem do vídeo selecionado.')" aria-label="Legendas">▣</button>
+    <button onclick="showPlayerMessage('As opções de idioma dependem do vídeo.')" aria-label="Idioma">◎</button>
+    <button onclick="downloadCurrentVideo()" aria-label="Baixar vídeo">⬇</button>
+    <button onclick="toggleSettings()" aria-label="Configurações">⚙</button>
+    <button onclick="togglePlayerFullscreen()" aria-label="Tela cheia">⛶</button>
+   </div>
+  </div>
+ </div>
+ <div class="player-settings" id="playerSettings"><label>Brilho <input type="range" min="25" max="100" value="100" id="brightnessControl"></label><label>Velocidade <select id="playerSpeed" onchange="setPlayerSpeed(this.value)"><option value="1">1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option><option value="2">2x</option><option value=".75">0,75x</option></select></label></div>
+ <div class="player-message" id="playerMessage"></div>
+</section>
+<div class="notice" id="notice"></div>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script>
+const STORAGE_KEY='mundoGlobixCatalogV1';
+let catalog=[],currentItemId=null,currentEpisode=null,editingId=null,playbackLocked=false,speedIndex=0;
+let adminLoggedIn=false, loggedUser=null, accessMode='login';
+const ADMIN_UID='c0hbSBizpKNCgJqAllpGOzzdtMH2';
+const firebaseConfig={apiKey:'AIzaSyC6Gh2OvyrwKA21bSVpWbGAwBJ7SdLXErg',authDomain:'globix-tv.firebaseapp.com',projectId:'globix-tv',storageBucket:'globix-tv.firebasestorage.app',messagingSenderId:'155477015529',appId:'1:155477015529:web:ea630eeec79d8bb4d0e978',measurementId:'G-BQFSSZQJ4P'};
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+let catalogUnsubscribe=null;
+function updateAccessUI(){const isAdmin=!!(loggedUser&&loggedUser.role==='admin');adminLoggedIn=isAdmin;document.getElementById('adminAddButton').style.display=isAdmin?'':'none';document.getElementById('heroAdminButton').style.display=isAdmin?'':'none';document.getElementById('addEpisodeDetail').style.display=isAdmin?'inline-block':'none';document.getElementById('userBadge').textContent=loggedUser?'Olá, '+loggedUser.username:'';}
+const MEDIA_DB='MundoGlobixMedia',MEDIA_STORE='files';
+function mediaDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(MEDIA_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(MEDIA_STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function saveMedia(file){if(!file)return null;let db=await mediaDB(),id='media_'+Date.now()+'_'+Math.random().toString(36).slice(2);return new Promise((resolve,reject)=>{let tx=db.transaction(MEDIA_STORE,'readwrite');tx.objectStore(MEDIA_STORE).put(file,id);tx.oncomplete=()=>resolve(id);tx.onerror=()=>reject(tx.error)})}
+async function getMediaURL(id){if(!id)return '';if(/^https?:\/\//i.test(String(id)))return String(id);let db=await mediaDB();return new Promise((resolve)=>{let r=db.transaction(MEDIA_STORE,'readonly').objectStore(MEDIA_STORE).get(id);r.onsuccess=()=>resolve(r.result?URL.createObjectURL(r.result):'');r.onerror=()=>resolve('')})}
+function selectedFile(id){return document.getElementById(id).files?.[0]||null}
+
+function loadCatalog(){return []}
+async function persist(){if(!loggedUser||loggedUser.role!=='admin')throw new Error('Apenas o administrador pode salvar.');const col=db.collection('catalog');const existing=await col.get();const keep=new Set(catalog.map(x=>String(x.id)));const batch=db.batch();existing.forEach(d=>{if(!keep.has(d.id))batch.delete(d.ref)});catalog.forEach(x=>batch.set(col.doc(String(x.id)),x));await batch.commit();}
+function watchCatalog(){if(catalogUnsubscribe)catalogUnsubscribe();catalogUnsubscribe=db.collection('catalog').onSnapshot(snap=>{catalog=snap.docs.map(d=>({...d.data(),id:d.id}));renderCatalog();if(document.getElementById('adminView').classList.contains('show'))renderManageList();if(currentItemId&&document.getElementById('detail').classList.contains('show'))openDetail(currentItemId)},err=>showNotice('Erro ao carregar catálogo: '+err.message));}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCatalog(){
+ const q=(document.getElementById('search')?.value||'').toLowerCase();
+ const series=catalog.filter(x=>x.type==='Série'&&x.title.toLowerCase().includes(q));
+ const movies=catalog.filter(x=>x.type==='Filme'&&x.title.toLowerCase().includes(q));
+ drawCards('seriesCards',series);drawCards('movieCards',movies);
+ document.getElementById('series').style.display=series.length?'':'none';
+ document.getElementById('filmes').style.display=movies.length?'':'none';
+ if(!catalog.length){document.getElementById('series').style.display='';document.getElementById('seriesCards').innerHTML='<div class="empty">Seu catálogo está vazio. Toque em “Adicionar série ou filme” para começar.</div>'}
+}
+function drawCards(id,items){let el=document.getElementById(id);el.innerHTML='';items.forEach(item=>{let b=document.createElement('button');b.className='card';b.setAttribute('aria-label',item.title);b.onclick=()=>openDetail(item.id);if(item.poster){let im=document.createElement('img');im.alt='Pôster';b.appendChild(im);getMediaURL(item.poster).then(u=>{if(u)im.src=u})}else{let art=document.createElement('span');art.className='art';art.textContent=item.type==='Filme'?'🎬':'📺';b.appendChild(art)}el.appendChild(b)})}
+function hideViews(){document.getElementById('home').style.display='none';document.getElementById('detail').classList.remove('show');document.getElementById('adminView').classList.remove('show');document.getElementById('mainHeader').style.display='none';document.getElementById('back').style.display='block'}
+function goHome(){if(!loggedUser){showAccess();return}closePlayerIfOpen();document.getElementById('home').style.display='block';document.getElementById('detail').classList.remove('show');document.getElementById('adminView').classList.remove('show');document.getElementById('mainHeader').style.display='flex';document.getElementById('back').style.display='none';window.scrollTo(0,0);renderCatalog()}
+function openAdmin(){
+ if(!loggedUser){showAccess();return}
+ if(loggedUser.role!=='admin'){showNotice('Somente o administrador pode adicionar ou alterar conteúdos.');return}
+ openAdminPanel();
+}
+function openAdminPanel(){if(!loggedUser||loggedUser.role!=='admin'){showNotice('Acesso permitido somente ao administrador.');return}hideViews();document.getElementById('adminView').classList.add('show');document.getElementById('adminHeading').textContent=editingId?'Editar produção':'Adicionar ao catálogo';document.getElementById('saveButton').textContent=editingId?'Salvar alterações':'Salvar no catálogo';renderManageList();window.scrollTo(0,0)}
+function showAccess(){document.getElementById('loginOverlay').classList.add('show');document.getElementById('accessUsername').focus()}
+function toggleAccessMode(){accessMode=accessMode==='login'?'register':'login';document.getElementById('accessHeading').textContent=accessMode==='login'?'Entrar':'Criar conta';document.getElementById('accessDescription').textContent=accessMode==='login'?'Entre com seu e-mail e senha.':'Crie sua conta de visitante com e-mail e senha.';document.getElementById('accessSubmit').textContent=accessMode==='login'?'Entrar':'Criar conta';document.getElementById('accessModeButton').textContent=accessMode==='login'?'Criar conta':'Já tenho conta';document.getElementById('accessPassword').value='';document.getElementById('accessError').style.display='none'}
+async function submitAccess(e){
+ e.preventDefault();const email=document.getElementById('accessUsername').value.trim().toLowerCase();const password=document.getElementById('accessPassword').value;const error=document.getElementById('accessError');error.style.display='none';
+ try{let cred;if(accessMode==='register'){cred=await auth.createUserWithEmailAndPassword(email,password);await db.collection('users').doc(cred.user.uid).set({email,username:email.split('@')[0],createdAt:firebase.firestore.FieldValue.serverTimestamp()});}else{cred=await auth.signInWithEmailAndPassword(email,password)}
+ await finishLogin(cred.user);
+ }catch(err){error.textContent=authErrorMessage(err);error.style.display='block'}
+}
+function authErrorMessage(err){const m=err&&err.code||'';return ({'auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/invalid-email':'Digite um e-mail válido.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/user-not-found':'Conta não encontrada. Crie uma conta primeiro.','auth/wrong-password':'E-mail ou senha incorretos.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','permission-denied':'Permissão negada pelo Firestore. Confira as regras.'})[m]||('Não foi possível entrar: '+(err.message||m))}
+async function finishLogin(user){const profile=(await db.collection('users').doc(user.uid).get()).data()||{};loggedUser={uid:user.uid,email:user.email,username:profile.username||user.email.split('@')[0],role:user.uid===ADMIN_UID?'admin':'viewer'};document.getElementById('loginOverlay').classList.remove('show');document.getElementById('accessPassword').value='';updateAccessUI();watchCatalog();goHome();showNotice(loggedUser.role==='admin'?'Acesso de administrador liberado.':'Login realizado.');}
+function logoutUser(){auth.signOut();loggedUser=null;adminLoggedIn=false;if(catalogUnsubscribe){catalogUnsubscribe();catalogUnsubscribe=null}editingId=null;closePlayerIfOpen();document.getElementById('home').style.display='none';document.getElementById('detail').classList.remove('show');document.getElementById('adminView').classList.remove('show');document.getElementById('mainHeader').style.display='none';showAccess();updateAccessUI()}
+function adminLogout(){logoutUser()}
+
+function toggleSeriesFields(){let isSeries=document.getElementById('fType').value==='Série';document.getElementById('seriesSettings').style.display=isSeries?'block':'none';document.getElementById('videoSettings').style.display=isSeries?'none':'block';document.getElementById('fVideo').required=false}
+function resetForm(){document.getElementById('catalogForm').reset();document.getElementById('fSeasons').value=1;document.getElementById('fEpisodes').value=0;editingId=null;['posterStatus','bannerStatus','videoStatus'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent='Selecione um arquivo na galeria do aparelho.'})}
+async function saveTitle(e){
+ if(!loggedUser||loggedUser.role!=='admin'){showNotice('Somente o administrador pode salvar conteúdos.');return}
+ e.preventDefault();let type=document.getElementById('fType').value,title=document.getElementById('fTitle').value.trim();if(!title)return;
+ let item=editingId?catalog.find(x=>x.id===editingId):null;
+ let poster=document.getElementById('fPosterUrl').value.trim()||item?.poster||'',banner=document.getElementById('fBannerUrl').value.trim()||item?.banner||'',videoId=document.getElementById('fVideoUrl').value.trim()||item?.videoId||'';
+ try{
+  if(!document.getElementById('fPosterUrl').value.trim()&&selectedFile('fPoster'))poster=await saveMedia(selectedFile('fPoster'));
+  if(!document.getElementById('fBannerUrl').value.trim()&&selectedFile('fBanner'))banner=await saveMedia(selectedFile('fBanner'));
+  if(type==='Filme'&&!document.getElementById('fVideoUrl').value.trim()&&selectedFile('fVideo'))videoId=await saveMedia(selectedFile('fVideo'));
+ }catch(err){showNotice('Não foi possível salvar o arquivo. Tente um arquivo menor.');return}
+ let seasons=[];
+ if(type==='Série'){
+  let n=Math.max(1,Math.min(50,Number(document.getElementById('fSeasons').value)||1));
+  if(item&&item.seasons?.length){seasons=item.seasons;while(seasons.length<n)seasons.push({name:(seasons.length+1)+'ª temporada',episodes:[]})}
+  else seasons=Array.from({length:n},(_,i)=>({name:(i+1)+'ª temporada',episodes:[]}));
+ }
+ let data={id:item?.id||('mg'+Date.now()),type,title,description:document.getElementById('fDescription').value.trim(),rating:document.getElementById('fRating').value,year:document.getElementById('fYear').value,genre:document.getElementById('fGenre').value.trim(),duration:document.getElementById('fDuration').value.trim(),poster,banner,videoId,seasons};
+ if(type==='Filme')data.seasons=[];
+ if(item){catalog=catalog.map(x=>x.id===item.id?data:x)}else catalog.push(data);
+ persist();resetForm();document.getElementById('fType').value='Série';toggleSeriesFields();renderManageList();renderCatalog();showNotice('Produção salva no catálogo.');document.getElementById('adminHeading').textContent='Adicionar ao catálogo';document.getElementById('saveButton').textContent='Salvar no catálogo';
+}
+function editItem(id){if(!loggedUser||loggedUser.role!=='admin'){showNotice('Acesso somente do administrador.');return}let x=catalog.find(v=>v.id===id);if(!x)return;editingId=id;document.getElementById('fType').value=x.type;document.getElementById('fTitle').value=x.title;document.getElementById('fDescription').value=x.description||'';document.getElementById('fRating').value=x.rating||'Livre';document.getElementById('fYear').value=x.year||'';document.getElementById('fGenre').value=x.genre||'';document.getElementById('fDuration').value=x.duration||'';document.getElementById('fSeasons').value=x.seasons?.length||1;document.getElementById('fEpisodes').value=0;document.getElementById('posterStatus').textContent=x.poster?'Imagem atual mantida. Escolha outra para substituir.':'Nenhuma imagem cadastrada.';document.getElementById('bannerStatus').textContent=x.banner?'Capa atual mantida. Escolha outra para substituir.':'Nenhuma capa cadastrada.';document.getElementById('videoStatus').textContent=x.videoId?'Vídeo atual mantido. Escolha outro para substituir.':'Nenhum vídeo cadastrado.';toggleSeriesFields();openAdmin();document.getElementById('catalogForm').scrollIntoView({behavior:'smooth'})}
+function renderManageList(){let el=document.getElementById('manageList');if(!catalog.length){el.innerHTML='<p class="hint">Nenhuma série ou filme cadastrado ainda.</p>';return}el.innerHTML='';catalog.forEach(x=>{let row=document.createElement('div');row.className='admin-list-item';let info=document.createElement('div');info.innerHTML='<strong>'+esc(x.title)+'</strong><span>'+esc(x.type)+' • '+(x.seasons?.length||0)+' temporada(s)</span>';let actions=document.createElement('div');let edit=document.createElement('button');edit.textContent='Editar';edit.onclick=()=>editItem(x.id);let manage=document.createElement('button');manage.textContent=x.type==='Série'?'Temporadas/episódios':'Vídeo';manage.onclick=()=>x.type==='Série'?manageEpisodes(x.id):editItem(x.id);let del=document.createElement('button');del.textContent='Excluir';del.onclick=()=>deleteItem(x.id);actions.append(edit,manage,del);row.append(info,actions);el.append(row)})}
+function deleteItem(id){if(!loggedUser||loggedUser.role!=='admin'){showNotice('Acesso somente do administrador.');return}if(!confirm('Excluir esta produção do catálogo?'))return;catalog=catalog.filter(x=>x.id!==id);persist().then(()=>showNotice('Produção excluída do catálogo.')).catch(e=>showNotice('Erro ao salvar no Firestore: '+e.message));renderManageList();renderCatalog()}
+function manageEpisodes(id){
+ if(!loggedUser||loggedUser.role!=='admin'){showNotice('Somente o administrador pode gerenciar episódios.');return}
+ let x=catalog.find(v=>v.id===id);if(!x||x.type!=='Série')return;
+ let panel=document.getElementById('episodeManager');panel.style.display='block';panel.innerHTML='<h2>Gerenciar episódios — '+esc(x.title)+'</h2><div class="field"><label>Temporada</label><select id="manageSeason"></select></div><div id="episodeRows"></div><div class="episode-editor"><h3 id="episodeFormTitle">Adicionar episódio</h3><div class="field"><label>Título do episódio</label><input id="newEpTitle" placeholder="Ex.: O começo"></div><div class="field"><label>Descrição do episódio</label><textarea id="newEpDesc" placeholder="Sinopse do episódio"></textarea></div><div class="field"><label>Vídeo local (só neste aparelho)</label><input id="newEpVideo" type="file" accept="video/*"><label>Ou link direto público MP4/WebM</label><input id="newEpVideoUrl" type="url" placeholder="https://..."></div><div class="field"><label>Imagem/miniatura local — opcional</label><input id="newEpImage" type="file" accept="image/*"><label>Ou link público da miniatura</label><input id="newEpImageUrl" type="url" placeholder="https://..."></div><button class="btn red" type="button" id="saveEpisode">Salvar episódio</button></div><div class="episode-manager-actions"><button type="button" id="addSeason">＋ Nova temporada</button><button type="button" id="closeEpisodeManager">Fechar</button></div>';
+ let sel=document.getElementById('manageSeason');x.seasons.forEach((ss,i)=>{let o=document.createElement('option');o.value=i;o.textContent=ss.name;sel.append(o)});sel.onchange=()=>drawAdminEpisodes(x);drawAdminEpisodes(x);
+ document.getElementById('saveEpisode').onclick=async()=>{let si=Number(sel.value)||0,title=document.getElementById('newEpTitle').value.trim(),vf=selectedFile('newEpVideo'),videoUrl=document.getElementById('newEpVideoUrl').value.trim();if(!title||(!vf&&!videoUrl)){showNotice('Informe o título e um link público ou arquivo de vídeo.');return}try{let videoId=videoUrl||await saveMedia(vf),imageId=document.getElementById('newEpImageUrl').value.trim()||(selectedFile('newEpImage')?await saveMedia(selectedFile('newEpImage')):'');x.seasons[si].episodes.push({title,description:document.getElementById('newEpDesc').value.trim(),videoId,imageId});await persist();document.getElementById('newEpTitle').value='';document.getElementById('newEpDesc').value='';document.getElementById('newEpVideo').value='';document.getElementById('newEpImage').value='';document.getElementById('newEpVideoUrl').value='';document.getElementById('newEpImageUrl').value='';drawAdminEpisodes(x);renderManageList();showNotice('Episódio adicionado com o vídeo da galeria.')}catch(e){showNotice('Não foi possível guardar o vídeo. Tente um arquivo menor.')}}
+ document.getElementById('addSeason').onclick=()=>{x.seasons.push({name:(x.seasons.length+1)+'ª temporada',episodes:[]});persist().catch(e=>showNotice('Erro ao salvar temporada: '+e.message));let o=document.createElement('option');o.value=x.seasons.length-1;o.textContent=x.seasons.at(-1).name;sel.append(o);sel.value=o.value;drawAdminEpisodes(x);renderManageList();showNotice('Temporada adicionada.')};
+ document.getElementById('closeEpisodeManager').onclick=()=>{panel.style.display='none';panel.innerHTML=''};
+ panel.scrollIntoView({behavior:'smooth'});
+}
+function drawAdminEpisodes(x){let si=Number(document.getElementById('manageSeason').value)||0,box=document.getElementById('episodeRows');box.innerHTML='';let eps=x.seasons[si].episodes||[];if(!eps.length){box.innerHTML='<p class="hint">Ainda não há episódios nesta temporada.</p>';return}eps.forEach((ep,i)=>{let row=document.createElement('div');row.className='admin-list-item';let info=document.createElement('div');info.innerHTML='<strong>E'+(i+1)+' — '+esc(ep.title)+'</strong><span>'+(ep.videoId?'Vídeo selecionado':'Sem vídeo')+'</span>';let del=document.createElement('button');del.textContent='Excluir';del.onclick=()=>{if(confirm('Excluir este episódio?')){eps.splice(i,1);persist().then(()=>showNotice('Episódio excluído.')).catch(e=>showNotice('Erro ao salvar: '+e.message));drawAdminEpisodes(x)}};row.append(info,del);box.append(row)})}
+function openDetail(id){if(!loggedUser){showAccess();return}let x=catalog.find(v=>v.id===id);if(!x)return;currentItemId=id;currentEpisode=null;hideViews();document.getElementById('detail').classList.add('show');document.getElementById('detailTitle').textContent=x.title;document.getElementById('detailYear').textContent=x.year||'';document.getElementById('detailRating').textContent=x.rating==='Livre'?'L':x.rating||'L';document.getElementById('detailType').textContent=x.type;document.getElementById('detailGenre').textContent=x.genre||'';document.getElementById('synopsis').textContent=x.description||'Descrição não cadastrada.';let banner=document.getElementById('detailBanner');banner.innerHTML='';if(x.banner||x.poster){let im=document.createElement('img');im.alt=x.title;banner.appendChild(im);getMediaURL(x.banner||x.poster).then(u=>{if(u)im.src=u})}else{let f=document.createElement('div');f.className='fallback';f.textContent=x.type==='Filme'?'🎬':'📺';banner.appendChild(f)}let select=document.getElementById('seasonSelect');select.innerHTML='';if(x.type==='Série'){select.style.display='';(x.seasons||[]).forEach((s,i)=>{let op=document.createElement('option');op.value=i;op.textContent=s.name||('Temporada '+(i+1));select.appendChild(op)});document.getElementById('episodeHeading').textContent='Episódios';document.getElementById('addEpisodeDetail').style.display=(loggedUser&&loggedUser.role==='admin')?'inline-block':'none';renderEpisodes()}else{select.style.display='none';document.getElementById('episodeHeading').textContent='Filme';document.getElementById('addEpisodeDetail').style.display='none';document.getElementById('episodeList').innerHTML='<p class="hint">Toque em Continuar para reproduzir o vídeo selecionado da galeria.</p>'}window.scrollTo(0,0)}
+function renderEpisodes(){let x=catalog.find(v=>v.id===currentItemId);if(!x)return;let seasonIndex=Number(document.getElementById('seasonSelect').value)||0;let list=document.getElementById('episodeList');list.innerHTML='';let episodes=x.seasons?.[seasonIndex]?.episodes||[];if(!episodes.length){list.innerHTML='<p class="hint">Nenhum episódio nesta temporada. Você pode adicionar episódios no painel de administração.</p>';return}episodes.forEach((ep,i)=>{let row=document.createElement('div');row.className='episode';let thumb=document.createElement('div');thumb.className='episode-thumb';thumb.textContent='▶';if(ep.imageId)getMediaURL(ep.imageId).then(u=>{if(u){thumb.textContent='';let im=document.createElement('img');im.src=u;thumb.append(im)}});thumb.onclick=()=>playTitle(i);let info=document.createElement('div');info.className='episode-info';let strong=document.createElement('strong');strong.textContent=(i+1)+'. '+ep.title;let p=document.createElement('p');p.textContent=ep.duration||('Temporada '+(seasonIndex+1));info.append(strong,p);let more=document.createElement('button');more.textContent='ⓘ';more.onclick=()=>showNotice(ep.description||ep.title);row.append(thumb,info,more);list.append(row)})}
+function addEpisodeToCurrent(){if(!loggedUser||loggedUser.role!=='admin'){showNotice('Somente o administrador pode adicionar episódios.');return}let x=catalog.find(v=>v.id===currentItemId);if(!x||x.type!=='Série')return;openAdmin();manageEpisodes(x.id)}
+async function playTitle(epIndex=null){if(!loggedUser){showAccess();return}let x=catalog.find(v=>v.id===currentItemId);if(!x)return;let mediaId=x.type==='Filme'?x.videoId:(x.seasons?.[Number(document.getElementById('seasonSelect').value)||0]?.episodes?.[epIndex??0]?.videoId||'');currentEpisode=epIndex??0;let player=document.getElementById('playerScreen'),v=document.getElementById('playerVideo');player.classList.add('show','paused');player.classList.remove('controls-hidden');document.body.style.overflow='hidden';if(mediaId){let url=await getMediaURL(mediaId);if(url){v.src=url;v.load();v.play().catch(()=>showPlayerMessage('Toque no botão de reproduzir.'))}else showPlayerMessage('Não foi possível abrir o arquivo salvo.')}else{v.removeAttribute('src');v.load();showPlayerMessage('Selecione o vídeo na galeria pelo painel de administração.')}document.getElementById('playPauseButton').textContent=mediaId?'Ⅱ':'▶'}
+function togglePlayerControls(){const screen=document.getElementById('playerScreen');if(screen.classList.contains('show'))screen.classList.toggle('controls-hidden')}
+document.addEventListener('DOMContentLoaded',()=>{const screen=document.getElementById('playerScreen');if(screen){screen.addEventListener('click',togglePlayerControls);screen.querySelectorAll('.player-bottom,.player-center-play,.player-settings').forEach(el=>el.addEventListener('click',e=>e.stopPropagation()));}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('playerScreen').classList.contains('show'))closePlayer();});
+function closePlayer(){document.getElementById('playerVideo').pause();let p=document.getElementById('playerScreen');p.classList.remove('show','controls-hidden','fullscreen-fallback');document.body.classList.remove('globix-fullscreen');document.documentElement.classList.remove('globix-fullscreen');document.body.style.overflow=''}
+function closePlayerIfOpen(){if(document.getElementById('playerScreen').classList.contains('show'))closePlayer()}
+function togglePlayback(){let v=document.getElementById('playerVideo');if(!v.src){showPlayerMessage('Cadastre o link do vídeo primeiro.');return}if(v.paused){v.play();document.getElementById('playPauseButton').textContent='Ⅱ'}else{v.pause();document.getElementById('playPauseButton').textContent='▶'}}
+function seekVideo(n){let v=document.getElementById('playerVideo');if(v.src&&Number.isFinite(v.duration))v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+n))}
+function cycleSpeed(){let speeds=[1,1.25,1.5,2,.75];speedIndex=(speedIndex+1)%speeds.length;let s=speeds[speedIndex];document.getElementById('playerVideo').playbackRate=s;document.getElementById('speedLabel').textContent='Velocidade ('+s+'x)'}
+function toggleVideoLock(){playbackLocked=!playbackLocked;document.getElementById('lockIcon').textContent=playbackLocked?'🔒':'♙';document.getElementById('lockLabel').textContent=playbackLocked?'Desbloquear':'Bloquear';document.querySelectorAll('.player-center button,.player-bottom button').forEach(b=>{if(b.getAttribute('onclick')!=='toggleVideoLock()')b.disabled=playbackLocked})}
+function playNextEpisode(){let x=catalog.find(v=>v.id===currentItemId);if(!x||x.type!=='Série'){showPlayerMessage('Não há próximo episódio.');return}let si=Number(document.getElementById('seasonSelect').value)||0;let eps=x.seasons[si]?.episodes||[];if(currentEpisode+1<eps.length){playTitle(currentEpisode+1)}else if(si+1<x.seasons.length&&x.seasons[si+1].episodes.length){document.getElementById('seasonSelect').value=si+1;renderEpisodes();playTitle(0)}else showPlayerMessage('Este é o último episódio cadastrado.')}
+function showPlayerMessage(msg){let el=document.getElementById('playerMessage');el.textContent=msg;el.style.display='block';clearTimeout(window.pmTimer);window.pmTimer=setTimeout(()=>el.style.display='none',2800)}
+function formatTime(t){if(!Number.isFinite(t))return '00:00';return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
+document.getElementById('playerVideo').addEventListener('timeupdate',()=>{let v=document.getElementById('playerVideo');if(v.duration){document.getElementById('videoProgress').value=v.currentTime/v.duration*100;let t=formatTime(v.currentTime)+' / '+formatTime(v.duration);document.getElementById('videoDuration').textContent=t;document.getElementById('currentTime').textContent=t}});
+document.getElementById('playerVideo').addEventListener('play',()=>{document.getElementById('playPauseButton').textContent='Ⅱ';document.getElementById('bottomPlayButton').textContent='Ⅱ';document.getElementById('playerScreen').classList.remove('paused')});document.getElementById('playerVideo').addEventListener('pause',()=>{document.getElementById('playPauseButton').textContent='▶';document.getElementById('bottomPlayButton').textContent='▶';document.getElementById('playerScreen').classList.add('paused')});
+document.getElementById('videoProgress').addEventListener('input',e=>{let v=document.getElementById('playerVideo');if(v.duration)v.currentTime=e.target.value/100*v.duration});
+document.getElementById('brightnessControl').addEventListener('input',e=>document.getElementById('playerVideo').style.filter='brightness('+e.target.value+'%)');
+function toggleMute(){let v=document.getElementById('playerVideo');v.muted=!v.muted;document.getElementById('muteButton').textContent=v.muted?'◖×':'◖))'}
+function toggleSettings(){document.getElementById('playerSettings').classList.toggle('show')}
+function setPlayerSpeed(value){document.getElementById('playerVideo').playbackRate=Number(value)}
+function downloadCurrentVideo(){let v=document.getElementById('playerVideo');if(!v.src){showPlayerMessage('Nenhum vídeo está carregado.');return}let a=document.createElement('a');a.href=v.src;a.download='video-mundo-globix';a.click()}
+
+
+function globixIsFullscreen(){
+ const el=document.getElementById('playerScreen');
+ return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+   document.msFullscreenElement || document.body.classList.contains('globix-fullscreen') ||
+   el.classList.contains('fullscreen-fallback'));
+}
+async function togglePlayerFullscreen(){
+ const el=document.getElementById('playerScreen');
+ if(globixIsFullscreen()){
+   try{
+     if(document.fullscreenElement && document.exitFullscreen){
+       await document.exitFullscreen();
+     }else if(document.webkitFullscreenElement && document.webkitExitFullscreen){
+       document.webkitExitFullscreen();
+     }else if(document.msFullscreenElement && document.msExitFullscreen){
+       document.msExitFullscreen();
+     }
+   }catch(e){}
+   document.body.classList.remove('globix-fullscreen');
+   document.documentElement.classList.remove('globix-fullscreen');
+   el.classList.remove('fullscreen-fallback');
+   updateFullscreenButton();
+   return;
+ }
+ // Request fullscreen on the document root; this is more consistently
+ // supported on mobile browsers than requesting it on a nested section.
+ try{
+   const root=document.documentElement;
+   if(root.requestFullscreen){
+     await root.requestFullscreen({navigationUI:'hide'});
+   }else if(root.webkitRequestFullscreen){
+     root.webkitRequestFullscreen();
+   }else if(root.msRequestFullscreen){
+     root.msRequestFullscreen();
+   }else{
+     throw new Error('Fullscreen API unavailable');
+   }
+ }catch(e){
+   // Fallback keeps the player edge-to-edge within the available browser viewport.
+   document.body.classList.add('globix-fullscreen');
+   document.documentElement.classList.add('globix-fullscreen');
+   el.classList.add('fullscreen-fallback');
+ }
+ updateFullscreenButton();
+}
+function updateFullscreenButton(){
+ const el=document.getElementById('playerScreen');
+ const active=globixIsFullscreen();
+ const button=el.querySelector('button[aria-label*="tela cheia" i]');
+ if(button){
+   button.textContent=active?'⤢':'⛶';
+   button.setAttribute('aria-label',active?'Sair da tela cheia':'Tela cheia');
+   button.title=active?'Sair da tela cheia':'Tela cheia';
+ }
+}
+document.addEventListener('fullscreenchange',updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
+document.addEventListener('MSFullscreenChange',updateFullscreenButton);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && document.body.classList.contains('globix-fullscreen')){
+   document.body.classList.remove('globix-fullscreen');
+   document.documentElement.classList.remove('globix-fullscreen');
+   document.getElementById('playerScreen').classList.remove('fullscreen-fallback');
+   updateFullscreenButton();
+ }
+});
+function showNotice(msg){let n=document.getElementById('notice');n.textContent=msg;n.style.display='block';clearTimeout(window.nt);window.nt=setTimeout(()=>n.style.display='none',2600)}
+function toggleSearch(){document.getElementById('searchbox').classList.toggle('show');if(document.getElementById('searchbox').classList.contains('show'))document.getElementById('search').focus()}
+function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function shareTitle(){let x=catalog.find(v=>v.id===currentItemId);if(navigator.share&&x)navigator.share({title:x.title,text:x.description||x.title}).catch(()=>{});else showNotice('Use o menu do navegador para compartilhar.')}
+document.getElementById('back').onclick=()=>{if(document.getElementById('adminView').classList.contains('show')||document.getElementById('detail').classList.contains('show'))goHome()};
+document.getElementById('fType').addEventListener('change',toggleSeriesFields);
+renderCatalog();toggleSeriesFields();
+document.getElementById('home').style.display='none';document.getElementById('mainHeader').style.display='none';showAccess();auth.onAuthStateChanged(async user=>{if(user){try{await finishLogin(user)}catch(err){showAccess();showNotice('Falha ao carregar sua conta: '+err.message)}}else{loggedUser=null;updateAccessUI();document.getElementById('home').style.display='none';document.getElementById('mainHeader').style.display='none';showAccess()}});
+</script>
+</body></html>
