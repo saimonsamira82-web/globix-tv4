@@ -235,6 +235,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}#mainHeader{max-width:100v
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 <script>
 const STORAGE_KEY='mundoGlobixCatalogV1';
 let catalog=[],currentItemId=null,currentEpisode=null,editingId=null,playbackLocked=false,speedIndex=0;
@@ -246,32 +247,46 @@ const auth=firebase.auth(), db=firebase.firestore();
 let catalogUnsubscribe=null;
 function updateAccessUI(){const isAdmin=!!(loggedUser&&loggedUser.role==='admin');adminLoggedIn=isAdmin;document.getElementById('adminAddButton').style.display=isAdmin?'':'none';document.getElementById('heroAdminButton').style.display=isAdmin?'':'none';document.getElementById('addEpisodeDetail').style.display=isAdmin?'inline-block':'none';document.getElementById('userBadge').textContent=loggedUser?'Olá, '+loggedUser.username:'';}
 const SUPABASE_UPLOAD_ENDPOINT='https://chhtrailheygxazpluxv.supabase.co/functions/v1/smooth-api';
-// Os arquivos de mídia são enviados ao Supabase e a URL pública fica no Firestore.
-// Assim, pôsteres, capas e vídeos aparecem para todos os usuários, não só neste aparelho.
+const SUPABASE_PROJECT_URL='https://chhtrailheygxazpluxv.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FhNdcdUK-uf-Mb85fSUv-g';
+const MAX_MEDIA_BYTES=500*1024*1024;
+// A função valida o administrador e cria uma URL/token temporário. O vídeo segue
+// diretamente para o Storage em partes TUS, sem passar pelo corpo da Edge Function.
 async function saveMedia(file){
  if(!file)return null;
- const form=new FormData();
- form.append('action','upload');
- form.append('file',file,file.name||('globix-'+Date.now()));
- form.append('filename',file.name||('globix-'+Date.now()));
- form.append('contentType',file.type||'application/octet-stream');
+ if(file.size>MAX_MEDIA_BYTES)throw new Error('O arquivo ultrapassa o limite de 500 MB.');
+ if(!window.tus||!window.tus.Upload)throw new Error('Não foi possível carregar o sistema de envio. Atualize a página e tente novamente.');
  const currentUser=auth.currentUser;
  if(!currentUser)throw new Error('Sua sessão expirou. Entre novamente no Globix TV.');
  const idToken=await currentUser.getIdToken();
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),180000);
+ const form=new FormData();
+ form.append('action','create-upload');
+ form.append('filename',file.name||('globix-'+Date.now()));
+ form.append('contentType',file.type||'application/octet-stream');
+ form.append('size',String(file.size));
  let response;
  try{
-  response=await fetch(SUPABASE_UPLOAD_ENDPOINT,{method:'POST',headers:{Authorization:'Bearer '+idToken},body:form,signal:controller.signal});
- }catch(err){
-  if(err.name==='AbortError')throw new Error('O envio demorou mais de 3 minutos. Tente novamente.');
-  throw new Error('Não foi possível conectar ao armazenamento compartilhado: '+err.message);
- }finally{clearTimeout(timeout)}
+  response=await fetch(SUPABASE_UPLOAD_ENDPOINT,{method:'POST',headers:{Authorization:'Bearer '+idToken},body:form});
+ }catch(err){throw new Error('Não foi possível solicitar o envio: '+err.message)}
  const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(_){data={message:raw}}
- if(!response.ok)throw new Error(data.error||data.message||('Falha no envio ('+response.status+').'));
- const url=data.publicUrl||data.publicURL||data.url||data.fileUrl||data.file_url||data.path;
- if(!url||typeof url!=='string'||!/^https?:\/\//i.test(url))throw new Error('O servidor não retornou um endereço público para a imagem. Confira a função smooth-api e se o bucket globix-midias é público.');
- return url;
+ if(!response.ok)throw new Error(data.error||data.message||('Falha ao preparar envio ('+response.status+').'));
+ if(!data.token||!data.path||!data.publicUrl)throw new Error('A função smooth-api não retornou os dados de envio. Publique a nova função enviada junto com este HTML.');
+ const endpoint='https://chhtrailheygxazpluxv.storage.supabase.co/storage/v1/upload/resumable';
+ return await new Promise((resolve,reject)=>{
+  const upload=new tus.Upload(file,{
+   endpoint,
+   retryDelays:[0,3000,5000,10000,20000],
+   chunkSize:6*1024*1024,
+   headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'x-signature':data.token},
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
+   metadata:{bucketName:'globix-midias',objectName:data.path,contentType:file.type||'application/octet-stream',cacheControl:'3600'},
+   onError:error=>reject(new Error('Falha no envio do arquivo: '+(error.message||'erro desconhecido'))),
+   onProgress:(uploaded,total)=>{const percent=Math.floor(uploaded/total*100);showNotice('Enviando mídia: '+percent+'%');},
+   onSuccess:()=>resolve(data.publicUrl)
+  });
+  upload.start();
+ });
 }
 async function getMediaURL(id){return id&&/^https?:\/\//i.test(String(id))?String(id):''}
 function selectedFile(id){return document.getElementById(id).files?.[0]||null}
@@ -344,7 +359,7 @@ function manageEpisodes(id){
  x.seasons.forEach(season=>{if(!Array.isArray(season.episodes))season.episodes=[]});
  let panel=document.getElementById('episodeManager');panel.style.display='block';panel.innerHTML='<h2>Gerenciar episódios — '+esc(x.title)+'</h2><div class="field"><label>Temporada</label><select id="manageSeason"></select></div><div id="episodeRows"></div><div class="episode-editor"><h3 id="episodeFormTitle">Adicionar episódio</h3><div class="field"><label>Título do episódio</label><input id="newEpTitle" placeholder="Ex.: O começo"></div><div class="field"><label>Descrição do episódio</label><textarea id="newEpDesc" placeholder="Sinopse do episódio"></textarea></div><div class="field"><label>Vídeo da galeria (enviado para todos os usuários)</label><input id="newEpVideo" type="file" accept="video/*"><label>Ou link direto público MP4/WebM</label><input id="newEpVideoUrl" type="url" placeholder="https://..."></div><div class="field"><label>Imagem/miniatura da galeria — opcional, compartilhada</label><input id="newEpImage" type="file" accept="image/*"><label>Ou link público da miniatura</label><input id="newEpImageUrl" type="url" placeholder="https://..."></div><button class="btn red" type="button" id="saveEpisode">Salvar episódio</button></div><div class="episode-manager-actions"><button type="button" id="addSeason">＋ Nova temporada</button><button type="button" id="closeEpisodeManager">Fechar</button></div>';
  let sel=document.getElementById('manageSeason');x.seasons.forEach((ss,i)=>{let o=document.createElement('option');o.value=i;o.textContent=ss.name;sel.append(o)});sel.onchange=()=>drawAdminEpisodes(x);drawAdminEpisodes(x);
- document.getElementById('saveEpisode').onclick=async()=>{let si=Number(sel.value)||0,title=document.getElementById('newEpTitle').value.trim(),vf=selectedFile('newEpVideo'),videoUrl=document.getElementById('newEpVideoUrl').value.trim();if(!title||(!vf&&!videoUrl)){showNotice('Informe o título e um link público ou arquivo de vídeo.');return}try{let videoId=videoUrl||await saveMedia(vf),imageId=document.getElementById('newEpImageUrl').value.trim()||(selectedFile('newEpImage')?await saveMedia(selectedFile('newEpImage')):'');x.seasons[si].episodes.push({title,description:document.getElementById('newEpDesc').value.trim(),videoId,imageId});await persist();document.getElementById('newEpTitle').value='';document.getElementById('newEpDesc').value='';document.getElementById('newEpVideo').value='';document.getElementById('newEpImage').value='';document.getElementById('newEpVideoUrl').value='';document.getElementById('newEpImageUrl').value='';drawAdminEpisodes(x);renderManageList();showNotice('Episódio adicionado com o vídeo da galeria.')}catch(e){showNotice('Não foi possível adicionar o episódio: '+(e.message||'erro desconhecido')+'. Confira o limite de 100 MB, o login de administrador e a conexão.')}}
+ document.getElementById('saveEpisode').onclick=async()=>{let si=Number(sel.value)||0,title=document.getElementById('newEpTitle').value.trim(),vf=selectedFile('newEpVideo'),videoUrl=document.getElementById('newEpVideoUrl').value.trim();if(!title||(!vf&&!videoUrl)){showNotice('Informe o título e um link público ou arquivo de vídeo.');return}try{let videoId=videoUrl||await saveMedia(vf),imageId=document.getElementById('newEpImageUrl').value.trim()||(selectedFile('newEpImage')?await saveMedia(selectedFile('newEpImage')):'');x.seasons[si].episodes.push({title,description:document.getElementById('newEpDesc').value.trim(),videoId,imageId});await persist();document.getElementById('newEpTitle').value='';document.getElementById('newEpDesc').value='';document.getElementById('newEpVideo').value='';document.getElementById('newEpImage').value='';document.getElementById('newEpVideoUrl').value='';document.getElementById('newEpImageUrl').value='';drawAdminEpisodes(x);renderManageList();showNotice('Episódio adicionado com o vídeo da galeria.')}catch(e){showNotice('Não foi possível adicionar o episódio: '+(e.message||'erro desconhecido')+'. Confira o limite de 500 MB do Storage, o plano do Supabase e o login de administrador.')}}
  document.getElementById('addSeason').onclick=()=>{x.seasons.push({name:(x.seasons.length+1)+'ª temporada',episodes:[]});persist().catch(e=>showNotice('Erro ao salvar temporada: '+e.message));let o=document.createElement('option');o.value=x.seasons.length-1;o.textContent=x.seasons.at(-1).name;sel.append(o);sel.value=o.value;drawAdminEpisodes(x);renderManageList();showNotice('Temporada adicionada.')};
  document.getElementById('closeEpisodeManager').onclick=()=>{panel.style.display='none';panel.innerHTML=''};
  panel.scrollIntoView({behavior:'smooth'});
