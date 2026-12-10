@@ -245,7 +245,7 @@ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 let catalogUnsubscribe=null;
 function updateAccessUI(){const isAdmin=!!(loggedUser&&loggedUser.role==='admin');adminLoggedIn=isAdmin;document.getElementById('adminAddButton').style.display=isAdmin?'':'none';document.getElementById('heroAdminButton').style.display=isAdmin?'':'none';document.getElementById('addEpisodeDetail').style.display=isAdmin?'inline-block':'none';document.getElementById('userBadge').textContent=loggedUser?'Olá, '+loggedUser.username:'';}
-const SUPABASE_UPLOAD_ENDPOINT='https://chhtrailheygxazpluxv.supabase.co/functions/v1/smooth-api';
+const SUPABASE_UPLOAD_ENDPOINT='https://chhtrailheygxazpluxv.supabase.co/functions/v1/globix-upload';
 // Os arquivos de mídia são enviados ao Supabase e a URL pública fica no Firestore.
 // Assim, pôsteres, capas e vídeos aparecem para todos os usuários, não só neste aparelho.
 async function saveMedia(file){
@@ -270,7 +270,7 @@ async function saveMedia(file){
  const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(_){data={message:raw}}
  if(!response.ok)throw new Error(data.error||data.message||('Falha no envio ('+response.status+').'));
  const url=data.publicUrl||data.publicURL||data.url||data.fileUrl||data.file_url||data.path;
- if(!url||typeof url!=='string'||!/^https?:\/\//i.test(url))throw new Error('O servidor não retornou um endereço público para a imagem. Confira a função smooth-api.');
+ if(!url||typeof url!=='string'||!/^https?:\/\//i.test(url))throw new Error('O servidor não retornou um endereço público para a imagem. Confira a função globix-upload e se o bucket globix-midias é público.');
  return url;
 }
 async function getMediaURL(id){return id&&/^https?:\/\//i.test(String(id))?String(id):''}
@@ -322,7 +322,7 @@ async function saveTitle(e){
   if(!document.getElementById('fPosterUrl').value.trim()&&selectedFile('fPoster'))poster=await saveMedia(selectedFile('fPoster'));
   if(!document.getElementById('fBannerUrl').value.trim()&&selectedFile('fBanner'))banner=await saveMedia(selectedFile('fBanner'));
   if(type==='Filme'&&!document.getElementById('fVideoUrl').value.trim()&&selectedFile('fVideo'))videoId=await saveMedia(selectedFile('fVideo'));
- }catch(err){showNotice('Falha ao enviar a mídia: '+(err.message||'verifique a conexão e a função smooth-api.'));return}
+ }catch(err){showNotice('Falha ao enviar a mídia: '+(err.message||'verifique a conexão e a função globix-upload.'));return}
  let seasons=[];
  if(type==='Série'){
   let n=Math.max(1,Math.min(50,Number(document.getElementById('fSeasons').value)||1));
