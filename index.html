@@ -144,16 +144,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}#mainHeader{max-width:100v
 @media(max-width:760px){#mainHeader{position:absolute;padding:10px 12px;gap:8px;align-items:center}#mainHeader .logo{font-size:clamp(17px,5vw,22px)}#mainHeader .topnav{order:3;flex:1 1 100%;gap:clamp(8px,3vw,18px)}#mainHeader .tools{order:4;flex:1 1 100%;gap:clamp(8px,2.5vw,14px)}#mainHeader .tools button{font-size:14px;padding:7px 9px}#mainHeader .tools .add-top{font-size:13px!important}#mainHeader #userBadge{font-size:11px!important;max-width:42vw}#mainHeader .searchbox{top:100%;left:10px;right:10px}.hero{padding-top:125px;min-height:480px;height:auto;max-height:none;padding-bottom:42px}.hero h1{font-size:clamp(31px,9vw,42px)}main{margin-top:0;padding-left:12px;padding-right:12px}.cards{max-width:100vw}.form-card{padding:12px}.admin-list-item{align-items:flex-start}.admin-list-item>div:last-child{display:flex;flex-wrap:wrap;gap:6px}}
 @media(max-width:380px){#mainHeader .tools{gap:5px}#mainHeader .tools button{padding:6px;font-size:12px}#mainHeader #userBadge{max-width:36vw}.hero h1{font-size:30px}}
 </style>
-<style id="globix-poster-and-upload-fix">
-/* Catálogo: pôster maior, sem título sobre nem abaixo da imagem. */
-.cards{align-items:flex-start;gap:16px}
-.card{flex:0 0 clamp(150px,28vw,210px);width:clamp(150px,28vw,210px);height:auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;overflow:visible;background:transparent;border-radius:8px;padding:0}
-.card img{position:static;display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:8px}
-.card .art{position:relative;inset:auto;width:100%;aspect-ratio:2/3;border-radius:8px}
-.card .label{display:none!important}
-.card .novelty-badge{display:inline-flex;align-self:flex-start;margin:8px 0 0 4px;padding:7px 13px;border-radius:999px;background:#e50914;color:#fff;font-size:13px;font-weight:700;line-height:1}
-@media(max-width:600px){.card{flex-basis:clamp(155px,43vw,190px);width:clamp(155px,43vw,190px)}}
-</style>
 </head>
 <body>
 <header id="mainHeader"><div class="logo">GLOBIX TV</div><nav class="topnav"><button onclick="goHome()">Início</button><button onclick="scrollToSection('series')">Séries</button><button onclick="scrollToSection('filmes')">Filmes</button></nav><div class="tools"><span id="userBadge" style="font-size:12px;color:#ddd"></span><button onclick="toggleSearch()">⌕</button><button class="add-top" id="adminAddButton" onclick="openAdmin()" style="display:none">＋ Adicionar</button><button onclick="logoutUser()" title="Sair" style="font-size:14px">Sair</button></div><div class="searchbox" id="searchbox"><input id="search" placeholder="Buscar títulos..." oninput="renderCatalog()"></div></header>
@@ -204,14 +194,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}#mainHeader{max-width:100v
   <div class="field"><label for="fYear">Ano</label><input id="fYear" type="number" min="1900" max="2100" placeholder="2026"></div>
   <div class="field"><label for="fGenre">Gênero</label><input id="fGenre" placeholder="Aventura, drama..."></div>
   <div class="field"><label for="fDuration">Duração (filme)</label><input id="fDuration" placeholder="1h 45min"></div>
-  <div class="field full"><label for="fPoster">Pôster da produção — arquivo local (somente neste aparelho)</label><input id="fPoster" type="file" accept="image/*"><label for="fPosterUrl">Ou link público do pôster (compartilhado com todos)</label><input id="fPosterUrl" type="url" placeholder="https://..."><span class="hint" id="posterStatus">Para todos verem, use um link público direto da imagem.</span></div>
-  <div class="field full"><label for="fBanner">Imagem de capa — arquivo local (somente neste aparelho)</label><input id="fBanner" type="file" accept="image/*"><label for="fBannerUrl">Ou link público da capa</label><input id="fBannerUrl" type="url" placeholder="https://..."><span class="hint" id="bannerStatus">Opcional. Links públicos aparecem para todos.</span></div>
+  <div class="field full"><label for="fPoster">Pôster da produção — enviar para todos os usuários</label><input id="fPoster" type="file" accept="image/*"><label for="fPosterUrl">Ou link público do pôster (compartilhado com todos)</label><input id="fPosterUrl" type="url" placeholder="https://..."><span class="hint" id="posterStatus">A imagem enviada ficará disponível para todos os usuários do Globix TV.</span></div>
+  <div class="field full"><label for="fBanner">Imagem de capa — enviar para todos os usuários</label><input id="fBanner" type="file" accept="image/*"><label for="fBannerUrl">Ou link público da capa</label><input id="fBannerUrl" type="url" placeholder="https://..."><span class="hint" id="bannerStatus">Opcional. A imagem enviada ficará disponível para todos.</span></div>
  </div></div>
  <div class="form-card" id="seriesSettings"><h2>Temporadas e episódios</h2><div class="form-grid">
   <div class="field"><label for="fSeasons">Quantidade inicial de temporadas</label><input id="fSeasons" type="number" min="1" max="50" value="1"></div>
   <div class="field"><label for="fEpisodes">Episódios por temporada (inicial)</label><input id="fEpisodes" type="number" min="0" max="100" value="0"></div>
  </div><p class="hint">Você também poderá adicionar novas temporadas e episódios depois, sem precisar cadastrar tudo agora.</p></div>
- <div class="form-card" id="videoSettings"><h2>Vídeo do filme</h2><div class="field"><label for="fVideo">Vídeo local (somente neste aparelho)</label><input id="fVideo" type="file" accept="video/*"><label for="fVideoUrl">Ou link direto público do vídeo (MP4/WebM)</label><input id="fVideoUrl" type="url" placeholder="https://..."><span class="hint" id="videoStatus">Para reprodução compartilhada, use um link direto público de vídeo.</span></div></div>
+ <div class="form-card" id="videoSettings"><h2>Vídeo do filme</h2><div class="field"><label for="fVideo">Vídeo — enviar para todos os usuários</label><input id="fVideo" type="file" accept="video/*"><label for="fVideoUrl">Ou link direto público do vídeo (MP4/WebM)</label><input id="fVideoUrl" type="url" placeholder="https://..."><span class="hint" id="videoStatus">O vídeo enviado ficará disponível para todos os usuários.</span></div></div>
  <div class="admin-actions"><button class="btn red" type="submit" id="saveButton">Salvar no catálogo</button><button class="btn gray" type="button" onclick="goHome()">Cancelar</button></div>
  </form>
  <div class="form-card" id="manageCard"><h2>Gerenciar catálogo</h2><div id="manageList"></div><div id="episodeManager" style="display:none"></div></div>
@@ -256,8 +246,8 @@ const auth=firebase.auth(), db=firebase.firestore();
 let catalogUnsubscribe=null;
 function updateAccessUI(){const isAdmin=!!(loggedUser&&loggedUser.role==='admin');adminLoggedIn=isAdmin;document.getElementById('adminAddButton').style.display=isAdmin?'':'none';document.getElementById('heroAdminButton').style.display=isAdmin?'':'none';document.getElementById('addEpisodeDetail').style.display=isAdmin?'inline-block':'none';document.getElementById('userBadge').textContent=loggedUser?'Olá, '+loggedUser.username:'';}
 const SUPABASE_UPLOAD_ENDPOINT='https://chhtrailheygxazpluxv.supabase.co/functions/v1/smooth-api';
-const MEDIA_DB='MundoGlobixMedia',MEDIA_STORE='files';
-function mediaDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(MEDIA_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(MEDIA_STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+// Os arquivos de mídia são enviados ao Supabase e a URL pública fica no Firestore.
+// Assim, pôsteres, capas e vídeos aparecem para todos os usuários, não só neste aparelho.
 async function saveMedia(file){
  if(!file)return null;
  const form=new FormData();
@@ -267,29 +257,23 @@ async function saveMedia(file){
  form.append('contentType',file.type||'application/octet-stream');
  const currentUser=auth.currentUser;
  if(!currentUser)throw new Error('Sua sessão expirou. Entre novamente no Globix TV.');
- // A Edge Function valida o token de acesso do Firebase antes de aceitar o upload.
  const idToken=await currentUser.getIdToken();
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),180000);
  let response;
  try{
-  response=await fetch(SUPABASE_UPLOAD_ENDPOINT,{
-   method:'POST',
-   headers:{Authorization:'Bearer '+idToken},
-   body:form,
-   signal:controller.signal
-  });
- }catch(fetchError){
-  if(fetchError.name==='AbortError')throw new Error('O envio demorou mais de 3 minutos e foi interrompido. Tente novamente.');
-  throw new Error('Não foi possível conectar à função smooth-api: '+fetchError.message);
+  response=await fetch(SUPABASE_UPLOAD_ENDPOINT,{method:'POST',headers:{Authorization:'Bearer '+idToken},body:form,signal:controller.signal});
+ }catch(err){
+  if(err.name==='AbortError')throw new Error('O envio demorou mais de 3 minutos. Tente novamente.');
+  throw new Error('Não foi possível conectar ao armazenamento compartilhado: '+err.message);
  }finally{clearTimeout(timeout)}
- const raw=await response.text(); let data={}; try{data=raw?JSON.parse(raw):{}}catch(_){data={message:raw}}
- if(!response.ok)throw new Error(data.error||data.message||('Falha no upload ('+response.status+').'));
+ const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(_){data={message:raw}}
+ if(!response.ok)throw new Error(data.error||data.message||('Falha no envio ('+response.status+').'));
  const url=data.publicUrl||data.publicURL||data.url||data.fileUrl||data.file_url||data.path;
- if(!url||typeof url!=='string'||!/^https?:\/\//i.test(url))throw new Error('A função respondeu, mas não retornou uma URL pública do arquivo.');
+ if(!url||typeof url!=='string'||!/^https?:\/\//i.test(url))throw new Error('O servidor não retornou um endereço público para a imagem. Confira a função smooth-api.');
  return url;
 }
-async function getMediaURL(id){if(!id)return '';if(/^https?:\/\//i.test(String(id)))return String(id);let db=await mediaDB();return new Promise((resolve)=>{let r=db.transaction(MEDIA_STORE,'readonly').objectStore(MEDIA_STORE).get(id);r.onsuccess=()=>resolve(r.result?URL.createObjectURL(r.result):'');r.onerror=()=>resolve('')})}
+async function getMediaURL(id){return id&&/^https?:\/\//i.test(String(id))?String(id):''}
 function selectedFile(id){return document.getElementById(id).files?.[0]||null}
 
 function loadCatalog(){return []}
@@ -305,21 +289,7 @@ function renderCatalog(){
  document.getElementById('filmes').style.display=movies.length?'':'none';
  if(!catalog.length){document.getElementById('series').style.display='';document.getElementById('seriesCards').innerHTML='<div class="empty">Seu catálogo está vazio. Toque em “Adicionar série ou filme” para começar.</div>'}
 }
-function drawCards(id,items){
- let el=document.getElementById(id);el.innerHTML='';
- items.forEach(item=>{
-  let b=document.createElement('button');b.className='card';b.type='button';b.setAttribute('aria-label',item.title||'Abrir produção');b.onclick=()=>openDetail(item.id);
-  if(item.poster){
-   let im=document.createElement('img');im.alt=item.title||'Pôster';b.appendChild(im);
-   getMediaURL(item.poster).then(u=>{if(u)im.src=u});
-  }else{
-   let art=document.createElement('span');art.className='art';art.textContent=item.type==='Filme'?'🎬':'📺';b.appendChild(art);
-  }
-  const hasNovelty=!!(item.novidade||item.isNew||item.newEpisode||item.newSeason||item.hasNewContent);
-  if(hasNovelty){let badge=document.createElement('span');badge.className='novelty-badge';badge.textContent='Novidade!';b.appendChild(badge)}
-  el.appendChild(b);
- });
-}
+function drawCards(id,items){let el=document.getElementById(id);el.innerHTML='';items.forEach(item=>{let b=document.createElement('button');b.className='card';b.setAttribute('aria-label',item.title);b.onclick=()=>openDetail(item.id);if(item.poster){let im=document.createElement('img');im.alt='Pôster';b.appendChild(im);getMediaURL(item.poster).then(u=>{if(u)im.src=u})}else{let art=document.createElement('span');art.className='art';art.textContent=item.type==='Filme'?'🎬':'📺';b.appendChild(art)}el.appendChild(b)})}
 function hideViews(){document.getElementById('home').style.display='none';document.getElementById('detail').classList.remove('show');document.getElementById('adminView').classList.remove('show');document.getElementById('mainHeader').style.display='none';document.getElementById('back').style.display='block'}
 function goHome(){if(!loggedUser){showAccess();return}closePlayerIfOpen();document.getElementById('home').style.display='block';document.getElementById('detail').classList.remove('show');document.getElementById('adminView').classList.remove('show');document.getElementById('mainHeader').style.display='flex';document.getElementById('back').style.display='none';window.scrollTo(0,0);renderCatalog()}
 function openAdmin(){
@@ -342,7 +312,7 @@ function logoutUser(){auth.signOut();loggedUser=null;adminLoggedIn=false;if(cata
 function adminLogout(){logoutUser()}
 
 function toggleSeriesFields(){let isSeries=document.getElementById('fType').value==='Série';document.getElementById('seriesSettings').style.display=isSeries?'block':'none';document.getElementById('videoSettings').style.display=isSeries?'none':'block';document.getElementById('fVideo').required=false}
-function resetForm(){document.getElementById('catalogForm').reset();document.getElementById('fSeasons').value=1;document.getElementById('fEpisodes').value=0;editingId=null;['posterStatus','bannerStatus','videoStatus'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent='Selecione um arquivo na galeria do aparelho.'})}
+function resetForm(){document.getElementById('catalogForm').reset();document.getElementById('fSeasons').value=1;document.getElementById('fEpisodes').value=0;editingId=null;['posterStatus','bannerStatus','videoStatus'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent='Selecione um arquivo para enviar ao armazenamento compartilhado.'})}
 async function saveTitle(e){
  if(!loggedUser||loggedUser.role!=='admin'){showNotice('Somente o administrador pode salvar conteúdos.');return}
  e.preventDefault();let type=document.getElementById('fType').value,title=document.getElementById('fTitle').value.trim();if(!title)return;
@@ -352,7 +322,7 @@ async function saveTitle(e){
   if(!document.getElementById('fPosterUrl').value.trim()&&selectedFile('fPoster'))poster=await saveMedia(selectedFile('fPoster'));
   if(!document.getElementById('fBannerUrl').value.trim()&&selectedFile('fBanner'))banner=await saveMedia(selectedFile('fBanner'));
   if(type==='Filme'&&!document.getElementById('fVideoUrl').value.trim()&&selectedFile('fVideo'))videoId=await saveMedia(selectedFile('fVideo'));
- }catch(err){showNotice('Não foi possível salvar o arquivo. Tente um arquivo menor.');return}
+ }catch(err){showNotice('Falha ao enviar a mídia: '+(err.message||'verifique a conexão e a função smooth-api.'));return}
  let seasons=[];
  if(type==='Série'){
   let n=Math.max(1,Math.min(50,Number(document.getElementById('fSeasons').value)||1));
