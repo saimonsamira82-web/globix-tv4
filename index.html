@@ -278,6 +278,7 @@ async function saveMedia(file){
    retryDelays:[0,3000,5000,10000,20000],
    chunkSize:6*1024*1024,
    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'x-signature':data.token},
+   allowedMetaFields:['bucketName','objectName','contentType','cacheControl'],
    uploadDataDuringCreation:true,
    removeFingerprintOnSuccess:true,
    metadata:{bucketName:'globix-midias',objectName:data.path,contentType:file.type||'application/octet-stream',cacheControl:'3600'},
@@ -293,6 +294,8 @@ function selectedFile(id){return document.getElementById(id).files?.[0]||null}
 
 function loadCatalog(){return []}
 async function persist(){if(!loggedUser||loggedUser.role!=='admin')throw new Error('Apenas o administrador pode salvar.');const col=db.collection('catalog');const existing=await col.get();const keep=new Set(catalog.map(x=>String(x.id)));const batch=db.batch();existing.forEach(d=>{if(!keep.has(d.id))batch.delete(d.ref)});catalog.forEach(x=>batch.set(col.doc(String(x.id)),x));await batch.commit();}
+// Salva somente a produção editada; não apaga nem sobrescreve os outros itens do catálogo.
+async function saveEpisodeToFirestore(itemId, seasonIndex, episode){if(!loggedUser||loggedUser.role!=='admin')throw new Error('Apenas o administrador pode salvar.');const ref=db.collection('catalog').doc(String(itemId));let saved=null;await db.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)throw new Error('A série não foi encontrada no catálogo. Atualize a página e tente novamente.');const data=snap.data();const seasons=Array.isArray(data.seasons)?data.seasons:[];if(!seasons[seasonIndex])throw new Error('A temporada selecionada não existe.');const season={...seasons[seasonIndex]};season.episodes=Array.isArray(season.episodes)?[...season.episodes]:[];season.episodes.push(episode);seasons[seasonIndex]=season;saved={...data,id:String(itemId),seasons};tx.set(ref,saved);});const index=catalog.findIndex(v=>String(v.id)===String(itemId));if(index>=0)catalog[index]=saved;return saved;}
 function watchCatalog(){if(catalogUnsubscribe)catalogUnsubscribe();catalogUnsubscribe=db.collection('catalog').onSnapshot(snap=>{catalog=snap.docs.map(d=>({...d.data(),id:d.id}));renderCatalog();if(document.getElementById('adminView').classList.contains('show'))renderManageList();if(currentItemId&&document.getElementById('detail').classList.contains('show'))openDetail(currentItemId)},err=>showNotice('Erro ao carregar catálogo: '+err.message));}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderCatalog(){
@@ -359,7 +362,29 @@ function manageEpisodes(id){
  x.seasons.forEach(season=>{if(!Array.isArray(season.episodes))season.episodes=[]});
  let panel=document.getElementById('episodeManager');panel.style.display='block';panel.innerHTML='<h2>Gerenciar episódios — '+esc(x.title)+'</h2><div class="field"><label>Temporada</label><select id="manageSeason"></select></div><div id="episodeRows"></div><div class="episode-editor"><h3 id="episodeFormTitle">Adicionar episódio</h3><div class="field"><label>Título do episódio</label><input id="newEpTitle" placeholder="Ex.: O começo"></div><div class="field"><label>Descrição do episódio</label><textarea id="newEpDesc" placeholder="Sinopse do episódio"></textarea></div><div class="field"><label>Vídeo da galeria (enviado para todos os usuários)</label><input id="newEpVideo" type="file" accept="video/*"><label>Ou link direto público MP4/WebM</label><input id="newEpVideoUrl" type="url" placeholder="https://..."></div><div class="field"><label>Imagem/miniatura da galeria — opcional, compartilhada</label><input id="newEpImage" type="file" accept="image/*"><label>Ou link público da miniatura</label><input id="newEpImageUrl" type="url" placeholder="https://..."></div><button class="btn red" type="button" id="saveEpisode">Salvar episódio</button></div><div class="episode-manager-actions"><button type="button" id="addSeason">＋ Nova temporada</button><button type="button" id="closeEpisodeManager">Fechar</button></div>';
  let sel=document.getElementById('manageSeason');x.seasons.forEach((ss,i)=>{let o=document.createElement('option');o.value=i;o.textContent=ss.name;sel.append(o)});sel.onchange=()=>drawAdminEpisodes(x);drawAdminEpisodes(x);
- document.getElementById('saveEpisode').onclick=async()=>{let si=Number(sel.value)||0,title=document.getElementById('newEpTitle').value.trim(),vf=selectedFile('newEpVideo'),videoUrl=document.getElementById('newEpVideoUrl').value.trim();if(!title||(!vf&&!videoUrl)){showNotice('Informe o título e um link público ou arquivo de vídeo.');return}try{let videoId=videoUrl||await saveMedia(vf),imageId=document.getElementById('newEpImageUrl').value.trim()||(selectedFile('newEpImage')?await saveMedia(selectedFile('newEpImage')):'');x.seasons[si].episodes.push({title,description:document.getElementById('newEpDesc').value.trim(),videoId,imageId});await persist();document.getElementById('newEpTitle').value='';document.getElementById('newEpDesc').value='';document.getElementById('newEpVideo').value='';document.getElementById('newEpImage').value='';document.getElementById('newEpVideoUrl').value='';document.getElementById('newEpImageUrl').value='';drawAdminEpisodes(x);renderManageList();showNotice('Episódio adicionado com o vídeo da galeria.')}catch(e){showNotice('Não foi possível adicionar o episódio: '+(e.message||'erro desconhecido')+'. Confira o limite de 500 MB do Storage, o plano do Supabase e o login de administrador.')}}
+ document.getElementById('saveEpisode').onclick=async()=>{
+  const button=document.getElementById('saveEpisode');
+  const si=Number(sel.value)||0;
+  const title=document.getElementById('newEpTitle').value.trim();
+  const vf=selectedFile('newEpVideo');
+  const videoUrl=document.getElementById('newEpVideoUrl').value.trim();
+  if(!title||(!vf&&!videoUrl)){showNotice('Informe o título e um link público ou arquivo de vídeo.');return}
+  button.disabled=true;button.textContent='Salvando episódio...';
+  try{
+   showNotice(vf?'Preparando envio do vídeo...':'Salvando episódio...');
+   const videoId=videoUrl||await saveMedia(vf);
+   const imageFile=selectedFile('newEpImage');
+   const imageId=document.getElementById('newEpImageUrl').value.trim()||(imageFile?await saveMedia(imageFile):'');
+   const episode={title,description:document.getElementById('newEpDesc').value.trim(),videoId,imageId};
+   const saved=await saveEpisodeToFirestore(x.id,si,episode);
+   x.seasons=saved.seasons;
+   document.getElementById('newEpTitle').value='';document.getElementById('newEpDesc').value='';
+   document.getElementById('newEpVideo').value='';document.getElementById('newEpImage').value='';
+   document.getElementById('newEpVideoUrl').value='';document.getElementById('newEpImageUrl').value='';
+   drawAdminEpisodes(x);renderManageList();showNotice('Episódio salvo no catálogo!');
+  }catch(e){console.error('Erro ao salvar episódio:',e);showNotice('Erro ao salvar episódio: '+(e.message||'erro desconhecido'));}
+  finally{button.disabled=false;button.textContent='Salvar episódio';}
+ };
  document.getElementById('addSeason').onclick=()=>{x.seasons.push({name:(x.seasons.length+1)+'ª temporada',episodes:[]});persist().catch(e=>showNotice('Erro ao salvar temporada: '+e.message));let o=document.createElement('option');o.value=x.seasons.length-1;o.textContent=x.seasons.at(-1).name;sel.append(o);sel.value=o.value;drawAdminEpisodes(x);renderManageList();showNotice('Temporada adicionada.')};
  document.getElementById('closeEpisodeManager').onclick=()=>{panel.style.display='none';panel.innerHTML=''};
  panel.scrollIntoView({behavior:'smooth'});
