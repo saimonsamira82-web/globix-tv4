@@ -247,7 +247,7 @@ const firebaseConfig={apiKey:'AIzaSyC6Gh2OvyrwKA21bSVpWbGAwBJ7SdLXErg',authDomai
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 let catalogUnsubscribe=null;
-function updateAccessUI(){const isAdmin=!!(loggedUser&&loggedUser.role==='admin');adminLoggedIn=isAdmin;document.getElementById('adminAddButton').style.display=isAdmin?'':'none';document.getElementById('heroAdminButton').style.display=isAdmin?'':'none';document.getElementById('addEpisodeDetail').style.display=isAdmin?'inline-block':'none';document.getElementById('userBadge').textContent=loggedUser?'Olá, '+loggedUser.username:'';}
+function updateAccessUI(){const isAdmin=!!(loggedUser&&loggedUser.role==='admin');adminLoggedIn=isAdmin;const adminAddButton=document.getElementById('adminAddButton');if(adminAddButton)adminAddButton.style.display=isAdmin?'':'none';const heroAdminButton=document.getElementById('heroAdminButton');if(heroAdminButton)heroAdminButton.style.display=isAdmin?'':'none';const addEpisodeDetail=document.getElementById('addEpisodeDetail');if(addEpisodeDetail)addEpisodeDetail.style.display=isAdmin?'inline-block':'none';const userBadge=document.getElementById('userBadge');if(userBadge)userBadge.textContent=loggedUser?'Olá, '+loggedUser.username:'';}
 const SUPABASE_UPLOAD_ENDPOINT='https://chhtrailheygxazpluxv.supabase.co/functions/v1/smooth-api';
 const SUPABASE_PROJECT_URL='https://chhtrailheygxazpluxv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FhNdcdUK-uf-Mb85fSUv-g';
