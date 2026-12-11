@@ -251,44 +251,39 @@ const SUPABASE_UPLOAD_ENDPOINT='https://chhtrailheygxazpluxv.supabase.co/functio
 const SUPABASE_PROJECT_URL='https://chhtrailheygxazpluxv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FhNdcdUK-uf-Mb85fSUv-g';
 const MAX_MEDIA_BYTES=500*1024*1024;
-// A função valida o administrador e cria uma URL/token temporário. O vídeo segue
-// diretamente para o Storage em partes TUS, sem passar pelo corpo da Edge Function.
+// A função smooth-api valida o administrador e cria um token temporário para as imagens.
 async function saveMedia(file){
  if(!file)return null;
- if(file.size>MAX_MEDIA_BYTES)throw new Error('O arquivo ultrapassa o limite de 500 MB.');
- if(!window.tus||!window.tus.Upload)throw new Error('Não foi possível carregar o sistema de envio. Atualize a página e tente novamente.');
+ if(!file.type||!file.type.startsWith('image/'))throw new Error('Selecione uma imagem válida para o pôster ou a capa.');
+ if(file.size>MAX_MEDIA_BYTES)throw new Error('A imagem ultrapassa o limite de 500 MB.');
  const currentUser=auth.currentUser;
  if(!currentUser)throw new Error('Sua sessão expirou. Entre novamente no Globix TV.');
  const idToken=await currentUser.getIdToken();
  const form=new FormData();
  form.append('action','create-upload');
- form.append('filename',file.name||('globix-'+Date.now()));
- form.append('contentType',file.type||'application/octet-stream');
+ form.append('filename',file.name||('globix-imagem-'+Date.now()));
+ form.append('contentType',file.type);
  form.append('size',String(file.size));
  let response;
  try{
   response=await fetch(SUPABASE_UPLOAD_ENDPOINT,{method:'POST',headers:{Authorization:'Bearer '+idToken},body:form});
- }catch(err){throw new Error('Não foi possível solicitar o envio: '+err.message)}
- const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(_){data={message:raw}}
+ }catch(err){throw new Error('Não foi possível solicitar o envio: '+err.message);}
+ const raw=await response.text();let data={};
+ try{data=raw?JSON.parse(raw):{};}catch(_){data={message:raw};}
  if(!response.ok)throw new Error(data.error||data.message||('Falha ao preparar envio ('+response.status+').'));
- if(!data.token||!data.path||!data.publicUrl)throw new Error('A função smooth-api não retornou os dados de envio. Publique a nova função enviada junto com este HTML.');
- const endpoint='https://chhtrailheygxazpluxv.storage.supabase.co/storage/v1/upload/resumable';
- return await new Promise((resolve,reject)=>{
-  const upload=new tus.Upload(file,{
-   endpoint,
-   retryDelays:[0,3000,5000,10000,20000],
-   chunkSize:6*1024*1024,
-   headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'x-signature':data.token},
-   allowedMetaFields:['bucketName','objectName','contentType','cacheControl'],
-   uploadDataDuringCreation:true,
-   removeFingerprintOnSuccess:true,
-   metadata:{bucketName:'globix-midias',objectName:data.path,contentType:file.type||'application/octet-stream',cacheControl:'3600'},
-   onError:error=>reject(new Error('Falha no envio do arquivo: '+(error.message||'erro desconhecido'))),
-   onProgress:(uploaded,total)=>{const percent=Math.floor(uploaded/total*100);showNotice('Enviando mídia: '+percent+'%');},
-   onSuccess:()=>resolve(data.publicUrl)
-  });
-  upload.start();
- });
+ if(!data.token||!data.path||!data.publicUrl)throw new Error('A função smooth-api não retornou o token, caminho e endereço público do arquivo.');
+ // Para imagens pequenas (pôsteres e capas), use o endpoint REST de upload assinado.
+ // O token vai na query string, conforme uploadToSignedUrl do Supabase; não use TUS/x-signature aqui.
+ const safePath=String(data.path).split('/').map(encodeURIComponent).join('/');
+ const uploadUrl=SUPABASE_PROJECT_URL+'/storage/v1/object/upload/sign/globix-midias/'+safePath+'?token='+encodeURIComponent(data.token);
+ let uploadResponse;
+ try{
+  uploadResponse=await fetch(uploadUrl,{method:'PUT',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':file.type,'x-upsert':'false'},body:file});
+ }catch(err){throw new Error('Falha de conexão ao enviar a imagem: '+err.message);}
+ if(!uploadResponse.ok){let detail='';try{const errData=await uploadResponse.json();detail=errData.message||errData.error||errData.statusCode||'';}catch(_){try{detail=await uploadResponse.text();}catch(__){}}
+  throw new Error('Supabase recusou o envio da imagem ('+uploadResponse.status+'). '+detail);
+ }
+ return data.publicUrl;
 }
 async function getMediaURL(id){return id&&/^https?:\/\//i.test(String(id))?String(id):''}
 function extractYouTubeId(value){
