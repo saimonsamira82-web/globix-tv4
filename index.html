@@ -387,20 +387,28 @@ function manageEpisodes(id){
   const si=Number(sel.value)||0;
   const title=document.getElementById('newEpTitle').value.trim();
   const videoUrl=document.getElementById('newEpVideoUrl').value.trim();
-  if(!title||(!vf&&!videoUrl)){showNotice('Informe o título e um link público ou arquivo de vídeo.');return}
+  const youtubeId=extractYouTubeId(videoUrl);
+  if(!title){showNotice('Informe o título do episódio.');return}
+  if(!videoUrl||!youtubeId){showNotice('Cole um link válido de vídeo do YouTube.');return}
   button.disabled=true;button.textContent='Salvando episódio...';
   try{
-   showNotice(vf?'Preparando envio do vídeo...':'Salvando episódio...');
+   showNotice('Salvando episódio no catálogo...');
    const videoId='https://www.youtube.com/watch?v='+youtubeId;
    const imageFile=selectedFile('newEpImage');
-   const imageId=document.getElementById('newEpImageUrl').value.trim()||(imageFile?await saveMedia(imageFile):'');
+   const imageUrl=document.getElementById('newEpImageUrl').value.trim();
+   const imageId=imageUrl||(imageFile?await saveMedia(imageFile):'');
    const episode={title,description:document.getElementById('newEpDesc').value.trim(),videoId,imageId};
    const saved=await saveEpisodeToFirestore(x.id,si,episode);
    x.seasons=saved.seasons;
-   document.getElementById('newEpTitle').value='';document.getElementById('newEpDesc').value='';
+   const localItem=catalog.find(v=>String(v.id)===String(x.id));
+   if(localItem)localItem.seasons=saved.seasons;
+   document.getElementById('newEpTitle').value='';
+   document.getElementById('newEpDesc').value='';
    document.getElementById('newEpImage').value='';
-   document.getElementById('newEpVideoUrl').value='';document.getElementById('newEpImageUrl').value='';
-   drawAdminEpisodes(x);renderManageList();showNotice('Episódio salvo no catálogo!');
+   document.getElementById('newEpVideoUrl').value='';
+   document.getElementById('newEpImageUrl').value='';
+   drawAdminEpisodes(x);renderManageList();renderEpisodes();
+   showNotice('Episódio salvo no catálogo!');
   }catch(e){console.error('Erro ao salvar episódio:',e);showNotice('Erro ao salvar episódio: '+(e.message||'erro desconhecido'));}
   finally{button.disabled=false;button.textContent='Salvar episódio';}
  };
