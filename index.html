@@ -241,7 +241,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}#mainHeader{max-width:100v
 const STORAGE_KEY='mundoGlobixCatalogV1';
 let catalog=[],currentItemId=null,currentEpisode=null,editingId=null,playbackLocked=false,speedIndex=0;
 let adminLoggedIn=false, loggedUser=null, accessMode='login';
-const ADMIN_UID='c0hbSBizpKNCgJqAllpGOzzdtMH2';
+const ADMIN_UIDS=['c0hbSBizpKNCgJqAllpGOzzdtMH2','n79l5qf6HFcdSZGbLPYbbm8EsxD2'];
 const firebaseConfig={apiKey:'AIzaSyC6Gh2OvyrwKA21bSVpWbGAwBJ7SdLXErg',authDomain:'globix-tv.firebaseapp.com',projectId:'globix-tv',storageBucket:'globix-tv.firebasestorage.app',messagingSenderId:'155477015529',appId:'1:155477015529:web:ea630eeec79d8bb4d0e978',measurementId:'G-BQFSSZQJ4P'};
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
@@ -363,7 +363,7 @@ async function submitAccess(e){
  }catch(err){error.textContent=authErrorMessage(err);error.style.display='block'}
 }
 function authErrorMessage(err){const m=err&&err.code||'';return ({'auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/invalid-email':'Digite um e-mail válido.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/user-not-found':'Conta não encontrada. Crie uma conta primeiro.','auth/wrong-password':'E-mail ou senha incorretos.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','permission-denied':'Permissão negada pelo Firestore. Confira as regras.'})[m]||('Não foi possível entrar: '+(err.message||m))}
-async function finishLogin(user){const profile=(await db.collection('users').doc(user.uid).get()).data()||{};loggedUser={uid:user.uid,email:user.email,username:profile.username||user.email.split('@')[0],role:user.uid===ADMIN_UID?'admin':'viewer'};document.getElementById('loginOverlay').classList.remove('show');document.getElementById('accessPassword').value='';updateAccessUI();watchCatalog();goHome();showNotice(loggedUser.role==='admin'?'Acesso de administrador liberado.':'Login realizado.');}
+async function finishLogin(user){const profile=(await db.collection('users').doc(user.uid).get()).data()||{};loggedUser={uid:user.uid,email:user.email,username:profile.username||user.email.split('@')[0],role:ADMIN_UIDS.includes(user.uid)?'admin':'viewer'};document.getElementById('loginOverlay').classList.remove('show');document.getElementById('accessPassword').value='';updateAccessUI();watchCatalog();goHome();showNotice(loggedUser.role==='admin'?'Acesso de administrador liberado.':'Login realizado.');}
 function logoutUser(){auth.signOut();loggedUser=null;adminLoggedIn=false;if(catalogUnsubscribe){catalogUnsubscribe();catalogUnsubscribe=null}editingId=null;closePlayerIfOpen();document.getElementById('home').style.display='none';document.getElementById('detail').classList.remove('show');document.getElementById('adminView').classList.remove('show');document.getElementById('mainHeader').style.display='none';showAccess();updateAccessUI()}
 function adminLogout(){logoutUser()}
 
